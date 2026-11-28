@@ -18,7 +18,7 @@
     \node[stageT,right=of s2,visible on=<3->] (s3) {\textbf{Train}\\4 arms $\times$ 3 seeds\\500 steps each};
     \node[stage,right=of s3,visible on=<4->] (s4) {\textbf{Evaluate}\\1,319 questions\\greedy};
     \node[stage,right=of s4,visible on=<5->] (s5) {\textbf{Statistics}\\CIs, paired tests};
-    \node[stageX,right=of s5,visible on=<6->] (s6) {\textbf{Figures, note, slides}};
+    \node[stage,right=of s5,visible on=<6->] (s6) {\textbf{Figures, note, slides}};
     % arrows
     \draw[flow,visible on=<2->] (s1) -- (s2);
     \draw[flow,visible on=<3->] (s2) -- (s3);
@@ -39,7 +39,7 @@
     \node[filelabel,below=0.06cm of s3,visible on=<3->] (f3) {20\_train.py\\kd/train.py};
     \node[filelabel,below=0.06cm of s4,visible on=<4->] (f4) {30\_evaluate.py};
     \node[filelabel,below=0.06cm of s5,visible on=<5->] {kd/stats.py};
-    \node[filelabel,below=0.06cm of s6,visible on=<6->,text=kdorange] {40\_make\_figures.py\\(still empty)};
+    \node[filelabel,below=0.06cm of s6,visible on=<6->] {40\_make\_figures.py\\report/};
     % Kaggle bracket over the GPU stages
     \draw[kdblue,thick,visible on=<3->] ($(s2.north west)+(0,0.52)$) -- ($(s4.north east)+(0,0.52)$);
     \node[font=\tiny,text=kdblue,fill=white,visible on=<3->] at ($(s3.north)+(0,0.52)$) {on Kaggle, GPU T4 x2};
@@ -169,13 +169,13 @@ generation:
         \item Paired gap: \textbf{+26.3 points}, bootstrap 95\% CI
               [21.0, 31.7]. Rule agreed in advance: proceed if the gap is at
               least 10 points and the CI excludes 0.
-        \item On all 1,319 questions with 512 tokens the untrained student
-              scores \textbf{62.0\%} [59.4, 64.6]: our real baseline.
       \end{itemize}
-      \begin{todobox}{Teacher on the full test set (E2)}
-        \arm{ref\_teacher} is still \emph{planned} in the run log. Its accuracy
-        on all 1,319 questions replaces the 300-question number here.
-      \end{todobox}
+      \begin{keybox}
+        \footnotesize\textbf{Confirmed on all 1,319 questions} (512 tokens):
+        teacher \textbf{90.3\%} [88.6, 91.8], untrained student \textbf{62.0\%}
+        [59.4, 64.6]. Paired gap \textbf{+28.3 points} [+25.5, +30.9]: this is
+        the gap the arms try to close.
+      \end{keybox}
     \end{column}
   \end{columns}
 \end{frame}
@@ -193,8 +193,8 @@ generation:
     \uncover<3->{\arm{onpolicy}} & \uncover<3->{the student's own answers, new at every step} & \uncover<3->{forward KL to the teacher} & \uncover<3->{needed} \\
     \uncover<4->{\arm{ref\_hardlabel}} & \uncover<4->{cleaned GSM8K solutions} & \uncover<4->{cross-entropy on the correct token} & \uncover<4->{not used} \\
     \midrule
-    \uncover<5->{\arm{ref\_student0}} & \multicolumn{3}{l}{\uncover<5->{reference: the untrained student, evaluated once}} \\
-    \uncover<5->{\arm{ref\_teacher}} & \multicolumn{3}{l}{\uncover<5->{reference: the teacher itself \textcolor{kdorange}{(not evaluated yet)}}} \\
+    \uncover<5->{\arm{ref\_student0}} & \multicolumn{3}{l}{\uncover<5->{reference: the untrained student, evaluated once (62.0\%)}} \\
+    \uncover<5->{\arm{ref\_teacher}} & \multicolumn{3}{l}{\uncover<5->{reference: the teacher itself, evaluated once (90.3\%)}} \\
     \bottomrule
   \end{tabular}
   \vspace{0.25cm}

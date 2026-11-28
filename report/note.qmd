@@ -36,7 +36,11 @@ How to use this file (E1 assembles it, everyone writes their own section).
 
 <!-- Writer: T3 · about 0.4 pages -->
 
-*TODO (T3): why distil language models; DeepSeek-R1 trains on teacher text only, Qwen3 adds an on-policy stage; our research question.*
+Large language models reason well but are expensive to run, so a common way to obtain a cheap model is to train a small *student* to imitate a large *teacher*: knowledge distillation [@hinton2015distilling; @xu2024survey]. The gap we start from is large. On the 1,319 GSM8K test questions [@cobbe2021gsm8k], `Qwen3-4B` answers 90.3% correctly and `Qwen3-0.6B` 62.0% (@tbl-accuracy), while the smaller model has 6.7$\times$ fewer parameters and answers the test set 1.79$\times$ faster.
+
+Distillation has become the standard way to build small reasoning models, but the published recipes disagree on *what text* the student should learn from. The small DeepSeek-R1 models are fine-tuned on about 800k answers written by the teacher, using only the text and never the teacher's probabilities [@deepseek2025r1]. This is sequence-level distillation [@kim2016sequence], and it is *off-policy*: the student only imitates sequences it did not write. The small Qwen3 models are distilled in two stages, first off-policy on teacher outputs and then *on-policy*: the student writes its own answers and is pulled towards the teacher's next-token distribution on exactly those answers [@qwen2025qwen3; @agarwal2024gkd]. The Qwen3 report finds this second stage better than reinforcement learning at about a tenth of the GPU hours, and on-policy distillation has since been promoted as a cheap post-training recipe [@lu2025onpolicy].
+
+These recipes change two things at once: the source of the training text and the target the student matches. We separate the two. Our research question is: *at an equal number of student updates, does the source of the training text (human-written solutions, teacher-written answers, or the student's own answers) change how much `Qwen3-0.6B` learns from `Qwen3-4B` on GSM8K, when the target is always the teacher's full next-token distribution?* A fourth arm trains on the human solutions with hard labels instead, which measures what the teacher's soft targets add on identical text [@hinton2015distilling].
 
 # Theoretical background
 
@@ -102,7 +106,7 @@ Several design constraints bound what our results establish. First, we compared 
 
 <!-- Writer: T3 · about 0.1 pages -->
 
-*TODO (T3).*
+With the same target and the same 500 updates, only the student's own text made `Qwen3-0.6B` better at GSM8K. On-policy distillation gained 3.4 to 7.1 points over the untrained model in all three seeds and closed about a fifth of the 28.3-point gap to the teacher, while teacher-written text gave no detectable gain and human text lowered accuracy in two seeds. The teacher's soft targets mattered even more: on identical text they beat hard labels by 15.6 to 17.3 points. Whether the student's own text still wins at equal compute, rather than equal updates, is the natural next experiment.
 
 # References {.unnumbered}
 

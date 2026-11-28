@@ -4,8 +4,9 @@ The 60-minute talk for Wed 2 Dec 2026. Slides lead: T3.
 
 ## Open it in Overleaf
 
-1. Overleaf: **New Project, Upload Project**, and upload `b3-slides-overleaf.zip`
-   (or zip this `report/slides/` folder yourself).
+1. Overleaf: **New Project, Upload Project**, and upload `report/b3-slides-overleaf.zip`
+   (or zip this `report/slides/` folder yourself). The zip is a copy of this
+   folder; rebuild it whenever a section file changes, so nobody uploads an old deck.
 2. Menu: Compiler **pdfLaTeX**, main document **main.tex**.
 3. Share the project with the team (Share, "Can edit").
 
@@ -31,15 +32,16 @@ and commit them, so the repository keeps the slide source as the brief requires.
 
 ## Conventions
 
-- **Orange "To add" boxes** mark content that is missing from the repository
-  (seed 1, `ref_teacher`, figures script) or still has to be written (theory
-  notes, final interpretation). Replace each box when the content exists.
+- **Orange "To add" boxes** mark content that still has to be written by its
+  owner (for example the T1 and E2 theory notes). All results are in: seeds 1 to 3,
+  `ref_teacher` and `ref_student0`. Replace each box when the content exists, and
+  delete the "Draft status" slide in `00-opening.tex` before the talk.
 - **Badges in frame titles**: `\est` (from the literature), `\ours` (from our
   runs), `\who{T3}` (presenter).
-- **Numbers**: every result comes from `results/` via `python -m kd.stats`.
-  The charts in `07-results.tex` hold the numbers as pgfplots coordinates;
-  update them when seed 1 and `ref_teacher` arrive, or swap in the PNGs from
-  `scripts/40_make_figures.py` once it exists.
+- **Numbers**: every result comes from `results/` via `python -m kd.stats --tables results/tables`
+  and `scripts/40_make_figures.py`. The charts in `07-results.tex` hold the numbers
+  as pgfplots coordinates typed in from `results/tables/`; if a run changes, update
+  them there. The PNG figures in `results/figures/` are used in the note, not in the deck.
 - **Overlays** (`<2->` and `\item<2->`) reveal content step by step; to print
   handouts without them, add `handout` to the `\documentclass` options.
 - Plain ASCII only in the `.tex` files (pdfLaTeX); write `--`, `\%`, `\_`, `$\times$`.

@@ -224,6 +224,7 @@ Every main run was executed on Kaggle's free tier using [`notebooks/kaggle_run.i
 1. Open `notebooks/kaggle_run.ipynb` on Kaggle with **Accelerator = GPU T4 x2** and **Internet = On**.
 2. Edit only the first code cell (`REF`, `CONFIG`, `MODE`, `ARM`, `SEED`, `ACCOUNT`).
    - `MODE = "train+eval"` for main/smoke runs, `"eval"` for `ref_teacher`/`ref_student0`, `"cache"` for teacher sequences.
+   - To reproduce the reported results, set `REF = "f2accc6"` and `CONFIG = "configs/default.yaml"`. Seed 1 ran on `86a02e9`, which has identical code and configs; the notebook's default `REF = "main"` is for new runs.
 3. Click **Save Version -> Save & Run All**. The notebook clones the repo, checks out `REF`, installs dependencies, and calls scripts `10`/`20`/`30` directly.
 4. Download `<run_id>.zip` from the Kaggle Output tab (checkpoints are excluded from the zip and never enter git) and unpack into `results/runs/<run_id>/`.
 

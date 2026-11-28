@@ -244,9 +244,9 @@
   \begin{tikzpicture}[x=0.19cm,y=1cm]
     % mean accuracy over three seeds, from 38 to 94 %
     \draw[kdgray,thick,->] (38,0) -- (94,0) node[right,font=\tiny,text=kdgray] {\%};
-    \foreach \v in {40,50,60,70,80,90} {
-      \draw[kdgray] (\v,0.1) -- (\v,-0.1);
-      \node[font=\tiny,text=kdgray,below] at (\v,-0.1) {\v};
+    \foreach \tickval in {40,50,60,70,80,90} {
+      \draw[kdgray] (\tickval,0.1) -- (\tickval,-0.1);
+      \node[font=\tiny,text=kdgray,below] at (\tickval,-0.1) {\tickval};
     }
     \fill[kdorange] (41.4,0) circle (3pt);
     \node[font=\scriptsize,above,align=center] at (41.4,0.2) {hard labels\\41.4};

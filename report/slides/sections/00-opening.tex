@@ -54,33 +54,31 @@
 % ------------------------------------------------- draft status (delete)
 \begin{frame}{Draft status: delete this slide before the talk\hfill\who{T3}}
   \footnotesize
-  Built from the repository on Nov 25 (\repofile{main}, commit 0423e89).
+  Updated on Nov 28 from \repofile{main} (results as of commit bd98f73).
   Every number comes from \repofile{results/} via \repofile{src/kd/stats.py}.
   \vspace{0.15cm}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Available and used in this deck}
+      \begin{block}{Done and used in this deck}
         \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Seeds 2 and 3: all four arms, trained and evaluated
-          \item Untrained student on all 1,319 test questions
-          \item Headroom test (300 questions) and teacher answers cache
-          \item Pilots and the learning-rate sweep
-          \item Fairness check: seeds 2 and 3 pass
-          \item Code: data, losses, training, evaluation, statistics
+          \item All 12 main runs: four arms $\times$ seeds 1, 2, 3
+          \item Both references on all 1,319 test questions:
+                teacher 90.3\%, untrained student 62.0\%
+          \item Fairness check: all three seeds pass
+          \item Statistics tables, figures and size/speed table
+                (\repofile{kd.stats}, \repofile{40\_make\_figures.py})
+          \item Headroom test, pilots and the learning-rate sweep
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Missing: marked with orange boxes}
+      \begin{alertblock}{Still open: marked with orange boxes}
         \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Seed 1 runs (T1): not on GitHub yet
-          \item \arm{ref\_teacher} on the full test set (E2): teacher
-                accuracy, agreement, speed
-          \item Figure script \repofile{40\_make\_figures.py} (E3): charts
-                here are typed in from \repofile{kd.stats}
-          \item Theory notes of T1, T2, T3, E2, E3: slides drafted from
+          \item Theory notes of T1 and E2; parts 3 and 4 drafted from
                 our source notes, owners to check
-          \item Interpretation meeting outcome; team names
+          \item T2's examples on the soft-targets slide
+          \item Team names on the title slide
+          \item Dress rehearsal: check the 60-minute timing
         \end{itemize}
       \end{alertblock}
     \end{column}

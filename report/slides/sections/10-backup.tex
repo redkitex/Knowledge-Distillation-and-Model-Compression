@@ -42,7 +42,7 @@
 \begin{lstlisting}[basicstyle=\ttfamily\tiny]
 # notebooks/kaggle_run.ipynb, settings cell
 REPO = "https://github.com/redkitex/Knowledge-Distillation-and-Model-Compression.git"
-REF = "f2accc6"                # same commit for every seed
+REF = "f2accc6"                # code of all 12 main runs
 CONFIG = "configs/default.yaml"
 MODE = "train+eval"            # or "eval" for references
 ARM = "onpolicy"               # human | teacher | onpolicy | ref_hardlabel
@@ -89,16 +89,18 @@ MAX_STEPS = None               # None = the full 500 steps
     \node[done] at (0,0) {};             \node[ev,above=0.25cm] at (0,0) {plan restarted};
     \node[done] at (3*\ux,0) {};         \node[ev,above=0.25cm] at (3*\ux,0) {training, evaluation, stats code merged; Project Meeting 3};
     \node[ev,above=0.25cm] at (7.5*\ux,0) {pilots and learning-rate sweep (Nov 21 to 24)};
+    \node[done] at (10.5*\ux,0) {};      \node[ev,above=0.25cm] at (10.5*\ux,0) {seed 1 and the teacher evaluated};
     \node[plan] at (14*\ux,0) {};        \node[ev,above=0.25cm,text=kdgray] at (14*\ux,0) {drafts done};
     \node[plan] at (16*\ux,0) {};        \node[ev,above=0.25cm,text=kdgray] at (16*\ux,0) {submit artifacts};
     % events below
     \node[done] at (1*\ux,0) {};         \node[ev,below=0.55cm] at (1*\ux,0) {skeleton and \texttt{data.py} merged};
     \node[done] at (4*\ux,0) {};         \node[ev,below=0.55cm] at (4*\ux,0) {2,000 teacher answers cached};
     \node[done] at (9.5*\ux,0) {};       \node[ev,below=0.55cm] at (9.5*\ux,0) {lr locked; seeds 2 and 3 trained and logged};
+    \node[done] at (12.5*\ux,0) {};      \node[ev,below=0.55cm] at (12.5*\ux,0) {statistics tables, figures and README merged};
     \node[plan] at (15*\ux,0) {};        \node[ev,below=0.55cm,text=kdgray] at (15*\ux,0) {dress rehearsal};
     \node[plan,draw=kdorange] at (17*\ux,0) {}; \node[ev,below=0.55cm,text=kdorange] at (17*\ux,0) {\textbf{talk}, Dec 2};
     % today marker
-    \draw[kdorange,dashed] (10*\ux,-0.45) -- (10*\ux,0.45);
+    \draw[kdorange,dashed] (13*\ux,-0.45) -- (13*\ux,0.45);
   \end{tikzpicture}
 
   \vspace{0.35cm}
@@ -113,7 +115,7 @@ MAX_STEPS = None               # None = the full 500 steps
   \end{tabular}
   \vspace{0.1cm}
 
-  {\scriptsize\color{kdgray} Filled dots: done (from the commit history); open dots: planned; dashed line: Nov 25.}
+  {\scriptsize\color{kdgray} Filled dots: done (from the commit history); open dots: planned; dashed line: Nov 28.}
 \end{frame}
 
 % ------------------------------------------------------------------
