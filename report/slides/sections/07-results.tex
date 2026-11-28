@@ -3,8 +3,8 @@
 % E3 4 min (cost, length, size and speed)
 %
 % Numbers: python -m kd.stats --tables results/tables (src/kd/stats.py, E1)
-% on results/runs/: three seeds, ref_student0 and ref_teacher (Nov 26).
-% E1 frames updated; E3 frames below still show seeds 2 and 3 only.
+% and scripts/40_make_figures.py (E3) on results/runs/: all three seeds,
+% ref_student0 and ref_teacher. All E1 and E3 frames updated.
 % =====================================================================
 \renewcommand{\sectioninfo}{Presenters: E1 (6 min), E3 (4 min)}
 \section{Results}
@@ -281,37 +281,41 @@
 % ------------------------------------------------------------- E3
 \begin{frame}{What each arm cost\hfill\ours\ \who{E3}}
   \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.58\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[kdaxis,width=7.6cm,height=5.0cm,
-            xbar,bar width=6pt,xmin=0,xmax=4.1,
+        \begin{axis}[kdaxis,width=7.8cm,height=5.2cm,
+            xbar,bar width=4.5pt,xmin=0,xmax=4.1,
             symbolic y coords={hardlabel,human,teacher,onpolicy},ytick=data,
             yticklabels={hard labels,human text,teacher text,on-policy},
             xlabel={training time per run (GPU-hours, Kaggle T4 x2)},
-            enlarge y limits=0.2,xmajorgrids,
+            enlarge y limits=0.22,xmajorgrids,
             point meta=x,
             nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
             nodes near coords style={font=\tiny,text=kdink},
             legend style={at={(0.98,0.04)},anchor=south east},legend cell align=left]
+          \addplot[fill=kdnavy,draw=kdnavy] coordinates
+            {(0.202,hardlabel) (0.273,human) (0.337,teacher) (3.004,onpolicy)};
           \addplot[fill=kdteal,draw=kdteal] coordinates
             {(0.208,hardlabel) (0.281,human) (0.358,teacher) (3.339,onpolicy)};
           \addplot[fill=kdblue,draw=kdblue] coordinates
             {(0.219,hardlabel) (0.277,human) (0.339,teacher) (3.007,onpolicy)};
-          \legend{seed 2, seed 3}
+          \legend{seed 1, seed 2, seed 3}
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.41\textwidth}
+    \begin{column}{0.39\textwidth}
       \small
       \begin{itemize}
         \item Equal \emph{updates}, not equal \emph{compute}: on-policy
-              training took about \textbf{10$\times$} longer.
-        \item Equal updates are not equal tokens either: per run the
-              student saw 190k answer tokens of human text, 521k of
-              teacher text and about 560k of its own.
-        \item Seeds 2 and 3 together: 8.0 GPU-hours of training and
-              6.9 of evaluation (34 to 60 minutes per run).
+              took \textbf{9$\times$} longer than teacher text and
+              \textbf{11$\times$} longer than human text (21.5--23.9 vs
+              1.8--2.4 s/step).
+        \item Equal updates are not equal tokens: per run the student saw
+              190k tokens of human text, 521k of teacher text and
+              559--566k of its own.
+        \item All 12 main runs: \textbf{11.8 GPU-hours} training plus
+              \textbf{10.2 GPU-hours} evaluation (32--60 min per run).
       \end{itemize}
     \end{column}
   \end{columns}
@@ -319,31 +323,32 @@
 
 % ------------------------------------------------------------------
 \begin{frame}{Answers got longer, and more were cut off\hfill\ours\ \who{E3}}
-  \centering\footnotesize
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}l rr rr rr@{}}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}l rrr rrr rrr@{}}
     \toprule
-    & \multicolumn{2}{c}{\textbf{Mean tokens}} & \multicolumn{2}{c}{\textbf{Median tokens}} & \multicolumn{2}{c}{\textbf{Cut off at 512 (\%)}} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
-    \textbf{Arm} & seed 2 & seed 3 & seed 2 & seed 3 & seed 2 & seed 3 \\
+    & \multicolumn{3}{c}{\textbf{Mean tokens}} & \multicolumn{3}{c}{\textbf{Median tokens}} & \multicolumn{3}{c}{\textbf{Cut off at 512 (\%)}} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    \textbf{Arm} & s1 & s2 & s3 & s1 & s2 & s3 & s1 & s2 & s3 \\
     \midrule
-    \arm{human}          & 259 & 290 & 239 & 270 & 5.9 & 6.8 \\
-    \arm{teacher}        & 268 & 285 & 252 & 268 & 4.1 & 6.4 \\
-    \arm{onpolicy}       & 282 & 304 & 260 & 282 & 8.3 & 10.1 \\
-    \arm{ref\_hardlabel} & 110 & 147 & 83 & 93 & 5.0 & 12.1 \\
+    \arm{human}          & 264 & 259 & 290 & 244 & 239 & 270 & 5.5 & 5.9 & 6.8 \\
+    \arm{teacher}        & 284 & 268 & 285 & 262 & 252 & 268 & 8.6 & 4.1 & 6.4 \\
+    \arm{onpolicy}       & 272 & 282 & 304 & 248 & 260 & 282 & 6.5 & 8.3 & 10.1 \\
+    \arm{ref\_hardlabel} & 103 & 110 & 147 &  79 &  83 &  93 & 3.9 & 5.0 & 12.1 \\
     \midrule
-    \arm{ref\_student0}  & \multicolumn{2}{c}{232} & \multicolumn{2}{c}{217} & \multicolumn{2}{c}{1.7} \\
+    \arm{ref\_student0}  & \multicolumn{3}{c}{232} & \multicolumn{3}{c}{217} & \multicolumn{3}{c}{1.7} \\
+    \arm{ref\_teacher}   & \multicolumn{3}{c}{270} & \multicolumn{3}{c}{261} & \multicolumn{3}{c}{1.9} \\
     \bottomrule
   \end{tabular}
 
   \vspace{0.25cm}
   \begin{itemize}\small
-    \item All distilled students write longer answers than before training, and
-          4 to 12\% of them hit the 512-token cap (1.7\% before).
-    \item Hard labels taught GSM8K's short style (median under 100 tokens), yet
-          5 to 12\% of answers still ran to the cap.
-    \item A cut-off answer is almost always wrong, so the cap costs every arm some
-          accuracy, on-policy the most.
+    \item All three soft-target arms write longer answers than before training, and
+          4--10\% hit the 512-token cap (1.7\% before training; 1.9\% for teacher).
+    \item Hard labels copy GSM8K's short style (median 79--93 tokens), yet
+          4--12\% of answers still loop to the cap.
+    \item A cut-off answer is almost always wrong (0--9\% accuracy), so the cap
+          costs every arm some accuracy, on-policy slightly the most.
   \end{itemize}
 \end{frame}
 
@@ -375,13 +380,15 @@
     \begin{column}{0.39\textwidth}
       \small
       \begin{itemize}
-        \item Longer answers are harder for every model.
-        \item But in the two biggest bands, 128 to 384 tokens (about 80\% of
-              questions), on-policy leads in \textbf{both} seeds.
-        \item So the gain is not only ``shorter answers''.
+        \item Longer answers are harder for every model, and cut-off answers
+              rarely score above 9\%.
+        \item In the two biggest bands (128--384 tokens, $\sim$75--82\% of
+              answers), on-policy beats human and untrained in \textbf{all 3 seeds},
+              and beats teacher by 11--14 points in seeds 2 and 3 (tied in seed 1).
+        \item So the gain is not just ``writing shorter or longer answers''.
       \end{itemize}
       {\tiny\color{kdgray} Band sizes differ per run; the shortest band has only
-      14 to 130 answers. From \texttt{accuracy\_by\_length} in \texttt{kd/stats.py}.}
+      14--130 answers. From \texttt{accuracy\_by\_length} in \texttt{kd/stats.py}.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -389,36 +396,50 @@
 % ------------------------------------------------------------------
 \begin{frame}{Size, speed and fidelity\hfill\ours\ \who{E3}}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.51\textwidth}
       \begin{block}{Accuracy vs size and speed (B3 theme)}
-        \footnotesize
-        \renewcommand{\arraystretch}{1.2}
-        \begin{tabular}{@{}lrr@{}}
-          & Qwen3-4B & Qwen3-0.6B \\
+        \scriptsize
+        \renewcommand{\arraystretch}{1.22}
+        \begin{tabular}{@{}lrrr@{}}
+          \toprule
+          & \textbf{Teacher} & \textbf{Untrained} & \textbf{On-policy} \\
+          & Qwen3-4B & Qwen3-0.6B & (mean, 3 seeds) \\
           \midrule
-          Parameters & 4.0 B & 0.6 B \\
-          GPU memory to run (fp16) & 7.7 GB & 1.3 GB \\
-          Time for 300 questions & 730 s & 321 s \\
-          Accuracy, 300 questions & 83.0\% & 56.7\% \\
-          Best distilled, 1,319 qs & & 69.1\% \\
+          Parameters & 4.0 B & 0.6 B & 0.6 B \\
+          fp16 memory & 7.7 GB & 1.3 GB & 1.3 GB \\
+          Eval (1,319 qs) & 5,017 s & 2,809 s & 3,466 s \\
+          Speedup & 1.0$\times$ & 1.79$\times$ & 1.45$\times$ \\
+          Accuracy & 90.3\% & 62.0\% & 67.6\% (65--69) \\
+          \bottomrule
         \end{tabular}
 
-        \vspace{0.1cm}
-        \scriptsize About 6.7$\times$ fewer parameters and 2.3$\times$ faster
-        (headroom test, one T4, 384 tokens).
+        \vspace{0.15cm}
+        \scriptsize \textbf{6.7$\times$} fewer parameters; full test set, 512-token cap,
+        one T4, batch 8. Longer answers narrow speedup from 1.79$\times$ to 1.45$\times$.
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{todobox}{Teacher on the full test set (E2), then agreement (E1)}
-        Run \arm{ref\_teacher} with \repofile{scripts/30\_evaluate.py}. It gives:
-        \begin{itemize}
-          \item teacher accuracy on all 1,319 questions (replaces the 300-question numbers);
-          \item \textbf{agreement}: how often each student's final answer equals the
-                teacher's, overall and on questions the teacher gets wrong
-                (\texttt{agreement()} in \repofile{kd/stats.py});
-          \item the teacher's evaluation time at 512 tokens, for the speed row.
-        \end{itemize}
-      \end{todobox}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Fidelity: agreement with teacher}
+        \scriptsize
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{@{}l rr@{}}
+          \toprule
+          \textbf{Arm} & \textbf{Overall (\%)} & \textbf{Teacher wrong (\%)} \\
+          \midrule
+          \arm{onpolicy}       & \textbf{65.0--68.8} & \textbf{17.2--22.7} \\
+          \arm{teacher}        & 59.5--63.3 & 13.3--16.4 \\
+          \arm{human}          & 55.7--60.0 & 13.3--18.0 \\
+          \arm{ref\_hardlabel} & 39.3--41.3 &  7.0--10.2 \\
+          \midrule
+          \arm{ref\_student0}  & 61.0 & 10.9 \\
+          \bottomrule
+        \end{tabular}
+
+        \vspace{0.15cm}
+        \scriptsize On the 128 questions the teacher gets wrong, on-policy
+        repeats its mistake 17--23\% of the time (vs 11\% before training):
+        both accuracy and fidelity rose \src{Stanton et al., 2021}.
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}

@@ -24,7 +24,7 @@ src/kd/                          # Reusable code, six files
   evaluate.py                    # Batched greedy evaluation
   stats.py                       # Confidence intervals, paired bootstrap
 scripts/                         # Run in this order
-  10_cache_teacher_sequences.py  # Writes data/teacher_answers.jsonl (~3 MB)
+  10_cache_teacher_sequences.py  # Writes data/teacher_sequences.jsonl (~3 MB)
   20_train.py                    # Reads config, writes results/runs/<run_id>/
   30_evaluate.py                 # Evaluates a run and writes predictions.jsonl
   40_make_figures.py             # Reads only results/ to make figures and tables
@@ -50,7 +50,7 @@ Sources/README.md                # Literature table
 GSM8K and both models download automatically from Hugging Face:
 - **Dataset**: `openai/gsm8k` (fixed pool of 2,000 training questions and all 1,319 test questions for evaluation) is downloaded from Hugging Face via `datasets` in `src/kd/data.py`.
 - **Models**: `Qwen/Qwen3-4B` (teacher) and `Qwen/Qwen3-0.6B` (student) are downloaded from Hugging Face Hub via `transformers`.
-- **Teacher Answers**: `data/teacher_answers.jsonl` (~3 MB) is committed to the repository so nobody has to regenerate it.
+- **Teacher Answers**: `data/teacher_sequences.jsonl` (~3 MB) and `data/teacher_sequences.meta.json` are committed to the repository so nobody has to regenerate them.
 
 ## How to Run
 
@@ -63,7 +63,21 @@ CFG=configs/default.yaml
 python scripts/10_cache_teacher_sequences.py --config $CFG
 python scripts/20_train.py --config $CFG --arm onpolicy --seed 1
 python scripts/30_evaluate.py --config $CFG --run onpolicy_s1
+python -m kd.stats --tables results/tables
 python scripts/40_make_figures.py
+```
+
+To regenerate all figures and tables without a GPU (from the committed `results/runs/` files alone):
+
+```bash
+python -m kd.stats --tables results/tables
+python scripts/40_make_figures.py
+```
+
+To render the scientific note PDF (requires [Quarto](https://quarto.org/)):
+
+```bash
+quarto render report/note.qmd
 ```
 
 Run names follow `<arm>_s<seed>` for training runs (`human_s1`, `ref_hardlabel_s3`), `ref_teacher` and `ref_student0` for the references, `pilot_<arm>` for the pilot, and `onpolicy_rkl_s<seed>` for the stretch run.
