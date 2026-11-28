@@ -1,8 +1,8 @@
 run_id,arm,seed,account,started_utc,ended_utc,gpu_hours,status,git_commit,config_path,config_hash,checkpoint_location
-human_s1,human,1,T1,,,,planned,,,,
-teacher_s1,teacher,1,T1,,,,planned,,,,
-onpolicy_s1,onpolicy,1,T1,,,,planned,,,,
-ref_hardlabel_s1,ref_hardlabel,1,T1,,,,planned,,,,
+human_s1,human,1,T1,2026-11-24T13:30:27Z,2026-11-24T13:46:50Z,0.273,trained,86a02e9ad3846c031ec792f84eec7a249d03e763,configs/default.yaml,85bee6cac023,
+teacher_s1,teacher,1,T1,2026-11-24T13:46:57Z,2026-11-24T14:07:09Z,0.337,trained,86a02e9ad3846c031ec792f84eec7a249d03e763+dirty,configs/default.yaml,85bee6cac023,
+onpolicy_s1,onpolicy,1,T1,2026-11-24T14:19:21Z,2026-11-24T17:19:35Z,3.004,trained,86a02e9ad3846c031ec792f84eec7a249d03e763+dirty,configs/default.yaml,85bee6cac023,
+ref_hardlabel_s1,ref_hardlabel,1,T1,2026-11-24T14:07:12Z,2026-11-24T14:19:18Z,0.202,trained,86a02e9ad3846c031ec792f84eec7a249d03e763+dirty,configs/default.yaml,85bee6cac023,
 human_s2,human,2,T2,2026-11-24T17:18:45Z,2026-11-24T17:35:36Z,0.281,trained,f2accc637131fd942b4fa782ccdedf10d5cb0400,configs/default.yaml,85bee6cac023,
 teacher_s2,teacher,2,T2,2026-11-24T17:18:46Z,2026-11-24T17:40:15Z,0.358,trained,f2accc637131fd942b4fa782ccdedf10d5cb0400,configs/default.yaml,85bee6cac023,
 onpolicy_s2,onpolicy,2,T2,2026-11-24T20:56:48Z,2026-11-25T00:17:10Z,3.339,trained,f2accc637131fd942b4fa782ccdedf10d5cb0400,configs/default.yaml,85bee6cac023,
