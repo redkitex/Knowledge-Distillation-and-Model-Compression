@@ -9,8 +9,9 @@
 % ------------------------------------------------------------------
 \begin{frame}[fragile]{Reproduce everything from the repository\hfill\who{E3}}
   \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
+    \begin{column}{0.46\textwidth}
 \begin{lstlisting}[style=kdplain]
+README.md   structure, data, run commands
 configs/    default.yaml, smoke.yaml
 data/       teacher_sequences.jsonl
 src/kd/     data, answer_extraction, losses,
@@ -19,34 +20,32 @@ scripts/    10_cache_teacher_sequences.py
             20_train.py   30_evaluate.py
             40_make_figures.py
 notebooks/  kaggle_run.ipynb, archive/
-tests/      one pytest file per module
-results/    run_log.csv, runs/<run_id>/
+tests/      five pytest files
+results/    run_log.csv, runs/, figures/, tables/
 report/     note.qmd, references.bib, slides/
 \end{lstlisting}
     \end{column}
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.51\textwidth}
 \begin{lstlisting}[style=kdplain,language=bash,basicstyle=\ttfamily\tiny]
 pip install -r requirements.txt && pip install -e .
 CFG=configs/default.yaml
 python scripts/10_cache_teacher_sequences.py --config $CFG
 python scripts/20_train.py --config $CFG --arm onpolicy --seed 1
 python scripts/30_evaluate.py --config $CFG --run onpolicy_s1
-python -m kd.stats --out results/tables/results_table.csv
+python -m kd.stats --tables results/tables
+python scripts/40_make_figures.py
 \end{lstlisting}
       \footnotesize
       \begin{itemize}
-        \item \repofile{configs/smoke.yaml}: the same pipeline on 16 questions,
-              about 15 minutes.
-        \item Teacher answers and every run's predictions are committed, so the
-              statistics rerun without a GPU.
+        \item \repofile{configs/smoke.yaml}: full pipeline on 16 questions in
+              $\sim$15 minutes.
+        \item Teacher sequences and all 14 run predictions are committed, so
+              every table and figure regenerates in seconds with no GPU.
+        \item Pinned \repofile{requirements.txt} and full run instructions in
+              \repofile{README.md}.
       \end{itemize}
     \end{column}
   \end{columns}
-  \begin{todobox}{README and figure script (E3)}
-    \repofile{README.md} is still the 2-line stub and
-    \repofile{scripts/40\_make\_figures.py} is empty on \repofile{main}; both are
-    required by the brief.
-  \end{todobox}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -71,10 +70,11 @@ summary = run_training(cfg, arm, seed, out_dir)
       \begin{itemize}
         \item One row per run in \repofile{results/run\_log.csv}, one folder per run
               in \repofile{results/runs/}.
-        \item All 8 main runs so far: commit \texttt{f2accc6}, config hash
-              \texttt{85bee6cac023}: identical code and settings.
-        \item On Kaggle, \repofile{notebooks/kaggle\_run.ipynb} only clones that
-              commit and calls the scripts: no logic hidden in a notebook.
+        \item All 12 main runs share config hash \texttt{85bee6cac023}
+              (seed 1 on \texttt{86a02e9}, seeds 2--3 on \texttt{f2accc6}) and
+              pass \texttt{kd.stats -{}-fair}.
+        \item On Kaggle, \repofile{notebooks/kaggle\_run.ipynb} only clones the
+              repo and calls the scripts: no logic hidden in a notebook.
         \item Checkpoints stay on Kaggle; only small result files enter git.
       \end{itemize}
     \end{column}
@@ -84,34 +84,38 @@ summary = run_training(cfg, arm, seed, out_dir)
 % ------------------------------------------------------------------
 \begin{frame}{Conclusion\hfill\who{E3}}
   \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.56\textwidth}
       \begin{keybox}
-        \small At equal updates and with the same target, \textbf{the student's own text}
-        was the only source that made Qwen3-0.6B better at GSM8K: about
-        \textbf{+7 points} over the untrained model in both seeds so far, while human
-        and teacher text gave no gain. Matching the teacher's \textbf{probabilities}
-        rather than hard labels was worth about \textbf{+16 points}.
+        \small At equal updates and with the same teacher target, \textbf{the student's
+        own text} was the only source that improved Qwen3-0.6B on GSM8K across all
+        three seeds: \textbf{+3.4 to +7.1 points} (mean \textbf{+5.6}) over the
+        untrained model, while teacher text gave no detectable gain and human text
+        dropped in two of three seeds.
+        \vspace{0.15cm}
+
+        Matching the teacher's \textbf{full probabilities} rather than hard labels
+        was worth \textbf{+15.6 to +17.3 points} on identical human text.
       \end{keybox}
-      \vspace{0.1cm}
-      {\scriptsize\color{kdgray} Draft based on seeds 2 and 3; confirm with seed 1.}
     \end{column}
-    \begin{column}{0.42\textwidth}
-      \begin{block}{Next steps we did not run}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{Next steps with more compute}
         \footnotesize
         \begin{itemize}
-          \item A compute-matched comparison
+          \item A compute-matched comparison (more steps for off-policy)
           \item Reverse KL and mixed on/off-policy batches
-          \item Other distillation temperatures
+          \item Sweeping distillation temperature $T > 1$
           \item A same-size teacher (Born-Again setting)
-          \item A second dataset or model family
+          \item A second, uncontaminated math benchmark or model family
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
-  \vspace{0.15cm}
-  \begin{todobox}{Final take-home message (E3 with the team)}
-    Agree on one sentence the audience should remember, after seed 1 and the interpretation meeting.
-  \end{todobox}
+  \vspace{0.2cm}
+  \begin{center}
+    \small\textbf{Take-home:} Soft targets matter most (+16 pts); on top of them,
+    practising on the student's own mistakes was the only way to beat the baseline
+    at equal updates---at $\sim$10$\times$ the training cost.
+  \end{center}
 \end{frame}
 
 % ------------------------------------------------------------------
