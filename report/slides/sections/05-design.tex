@@ -6,7 +6,7 @@
 %          data/teacher_sequences.meta.json, results/runs/pilot_onpolicy_*,
 %          notebooks/archive/headroom-test.ipynb
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenters: T3 (4 min), T2 (2 min), T1 (4 min)}
+\renewcommand{\sectioninfo}{Presenters: T3 (4 min), T2 (3 min), T1 (4 min)}
 \section{Experiment design and pipeline}
 
 % ------------------------------------------------------------- T3
@@ -181,36 +181,59 @@ generation:
 \end{frame}
 
 % ------------------------------------------------------------- T2
-\begin{frame}{Four arms, one difference\hfill\who{T2}}
-  \small
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.8cm}l@{}}
-    \toprule
-    \textbf{Arm} & \textbf{Training text} & \textbf{Target} & \textbf{Teacher model} \\
-    \midrule
-    \uncover<1->{\arm{human}} & \uncover<1->{cleaned GSM8K solutions} & \uncover<1->{forward KL to the teacher} & \uncover<1->{needed} \\
-    \uncover<2->{\arm{teacher}} & \uncover<2->{teacher answers, generated once (greedy)} & \uncover<2->{forward KL to the teacher} & \uncover<2->{needed} \\
-    \uncover<3->{\arm{onpolicy}} & \uncover<3->{the student's own answers, new at every step} & \uncover<3->{forward KL to the teacher} & \uncover<3->{needed} \\
-    \uncover<4->{\arm{ref\_hardlabel}} & \uncover<4->{cleaned GSM8K solutions} & \uncover<4->{cross-entropy on the correct token} & \uncover<4->{not used} \\
-    \midrule
-    \uncover<5->{\arm{ref\_student0}} & \multicolumn{3}{l}{\uncover<5->{reference: the untrained student, evaluated once (62.0\%)}} \\
-    \uncover<5->{\arm{ref\_teacher}} & \multicolumn{3}{l}{\uncover<5->{reference: the teacher itself, evaluated once (90.3\%)}} \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.25cm}
-  \begin{uncoverenv}<6->
+% From T2's version of the team presentation; the earlier "Four arms, one
+% difference" frame (with the two reference rows) is in 10-backup.tex.
+\begin{frame}{Our 4 arms of the experiment\hfill\who{T2}}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      cell/.style={draw=kdgray!60,anchor=north west,inner sep=3pt,align=flush left,
+                   font=\footnotesize,minimum height=0.8cm},
+      hcell/.style={cell,minimum height=0.75cm,fill=kdpale}]
+    % header
+    \node[hcell,text width=2.09cm] at (0,0)   {\textbf{Arm}};
+    \node[hcell,text width=2.59cm] at (2.3,0) {\textbf{Student's training text}};
+    \node[hcell,text width=3.69cm] at (5.1,0) {\textbf{Target (loss)}};
+    % rows
+    \node[cell,text width=2.09cm] at (0,-0.75)   {\arm{human}};
+    \node[cell,text width=2.59cm] at (2.3,-0.75) {Cleaned GSM8K solutions};
+    \node[cell,text width=3.69cm] at (5.1,-0.75) {Teacher's next-token distribution (forward KL)};
+    \node[cell,text width=2.09cm] at (0,-1.55)   {\arm{teacher}};
+    \node[cell,text width=2.59cm] at (2.3,-1.55) {Teacher's cached answers};
+    \node[cell,text width=3.69cm] at (5.1,-1.55) {Teacher's next-token distribution (forward KL)};
+    \node[cell,text width=2.09cm] at (0,-2.35)   {\arm{onpolicy}};
+    \node[cell,text width=2.59cm] at (2.3,-2.35) {Student's own answers};
+    \node[cell,text width=3.69cm] at (5.1,-2.35) {Teacher's next-token distribution (forward KL)};
+    \node[cell,text width=2.09cm] at (0,-3.15)   {\arm{ref\_hardlabel}};
+    \node[cell,text width=2.59cm] at (2.3,-3.15) {Cleaned GSM8K solutions};
+    \node[cell,text width=3.69cm] at (5.1,-3.15) {Only the human's next token (cross-entropy)};
+    % left bracket: human vs ref_hardlabel
+    \draw[kdgray,thick] (-0.1,-1.15) -- (-0.3,-1.15) -- (-0.3,-3.55) -- (-0.1,-3.55);
+    \draw[kdgray,thick] (-0.3,-2.35) -- (-0.45,-2.35);
+    \node[anchor=east,text width=1.6cm,align=flush right,font=\scriptsize] at (-0.5,-2.35)
+      {Shows the effect of soft targets vs hard labels};
+    % right bracket: human, teacher, onpolicy
+    \draw[kdgray,thick] (9.1,-0.85) -- (9.3,-0.85) -- (9.3,-3.05) -- (9.1,-3.05);
+    \draw[kdgray,thick] (9.3,-1.95) -- (9.45,-1.95);
+    \node[anchor=west,text width=1.6cm,align=flush left,font=\scriptsize] at (9.5,-1.95)
+      {Shows the effect of the student's training text};
+  \end{tikzpicture}
+
+  \vspace{0.35cm}
   \begin{keybox}
-    \footnotesize Identical in every arm: the 2,000 questions, their order, 500 steps, optimizer,
-    learning rate, maximum length. The \textbf{only} difference is the training text
-    (and the target, for the hard-label reference).
+    \footnotesize Everything else is kept consistent between arms $\Rightarrow$ we
+    isolate the effect of the different texts used for the student's training.
   \end{keybox}
-  \end{uncoverenv}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}[fragile]{Building the training text\hfill\who{T2}}
+\begin{frame}[fragile]{Data preparation: cleaning and caching\hfill\who{T2}}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
+      \footnotesize\textbf{GSM8K human-written solutions}\\
+      \scriptsize Remove calculator annotations, isolate the final answer and
+      convert it to a plain number. Allows easy extraction of the final answer.
+
+      \vspace{0.08cm}
       \scriptsize\textbf{Raw GSM8K solution}
 \begin{lstlisting}[style=kdplain]
 Natalia sold 48/2 = <<48/2=24>>24 clips in May.
@@ -229,17 +252,17 @@ The final answer is 72.
       so the grading rule marks every cleaned solution correct.
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Teacher answers \ours}
+      \begin{block}{Teacher's cached answers \ours}
         \footnotesize
         \begin{itemize}
           \item Generated once for all 2,000 pool questions, greedy,
                 512 tokens, not filtered for correctness
           \item 92.1\% correct, mean 260 tokens, 2\% cut off
-          \item About 1.5 hours on one Kaggle session; committed as
+          \item About 1.5 hours on one Kaggle session; saved to
                 \repofile{data/teacher\_sequences.jsonl}
         \end{itemize}
       \end{block}
-      \begin{block}{On-policy answers}
+      \begin{block}{Student's own on-policy answers}
         \footnotesize
         The student samples 4 new answers at every step
         (temperature 0.7, top-p 0.8, top-k 20), so this text changes as

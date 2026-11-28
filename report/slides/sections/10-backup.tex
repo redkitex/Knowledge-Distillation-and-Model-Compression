@@ -118,6 +118,213 @@ MAX_STEPS = None               # None = the full 500 steps
   {\scriptsize\color{kdgray} Filled dots: done (from the commit history); open dots: planned; dashed line: Nov 28.}
 \end{frame}
 
+% =====================================================================
+% Earlier versions of slides that the team presentation (B3 Presentation.pdf)
+% replaced in the main part of the deck. Kept here unchanged as backup.
+% =====================================================================
+% ---- moved from sections/02-kd-basics.tex
+% ------------------------------------------------------------------
+\begin{frame}{Soft targets carry more than the right answer\hfill\est\ \who{T2}}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item<1-> \textbf{Hard label}: only the correct next token counts
+              (one-hot).
+        \item<1-> \textbf{Soft target}: the teacher's probability for
+              \emph{every} token, including the wrong ones.
+        \item<2-> Which wrong answers look almost right is information:
+              Hinton calls it \emph{dark knowledge}.
+        \item<3-> A temperature $T$ softens the distribution and makes
+              that information visible:
+              \[
+                p_i(T) = \frac{\exp(z_i/T)}{\sum_j \exp(z_j/T)}
+              \]
+      \end{itemize}
+      \vspace{-0.15cm}
+      \src{Hinton, Vinyals and Dean, 2015}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[kdaxis,
+            width=7.0cm,height=5.0cm,
+            ybar,bar width=8pt,
+            ymin=0,ymax=0.85,
+            symbolic x coords={a,b,c,d,e},
+            xtick=data,
+            xticklabels={18,17,16,81,x},
+            ylabel={probability},
+            xlabel={next token after ``... so the answer is''},
+            legend pos=north east,
+            legend cell align=left,
+            enlarge x limits=0.15]
+          \addplot[fill=kdblue,draw=kdblue] coordinates
+            {(a,0.745) (b,0.166) (c,0.061) (d,0.023) (e,0.005)};
+          \addplot[fill=kdorange,draw=kdorange,visible on=<3->] coordinates
+            {(a,0.393) (b,0.239) (c,0.171) (d,0.123) (e,0.074)};
+          \legend{$T=1$, $T=3$}
+        \end{axis}
+      \end{tikzpicture}
+
+      {\tiny\color{kdgray} Illustration with made-up logits $z=(4.0,\,2.5,\,1.5,\,0.5,\,-1.0)$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---- moved from sections/02-kd-basics.tex
+% ------------------------------------------------------------------
+\begin{frame}{The distillation loss\hfill\est\ \who{T2}}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \small
+      Match the student's distribution $p_S$ to the teacher's $p_T$ with
+      the Kullback--Leibler divergence, token by token:
+      \[
+        \mathcal{L} \;=\; T^2 \cdot \mathrm{KL}\!\left(p_T^{(T)} \,\middle\|\, p_S^{(T)}\right)
+        \;=\; T^2 \sum_{v} p_T^{(T)}(v)\,\log\frac{p_T^{(T)}(v)}{p_S^{(T)}(v)}
+      \]
+      \begin{itemize}
+        \item<2-> The $T^2$ factor keeps the gradient size comparable
+              across temperatures \src{Hinton et al., 2015}.
+        \item<3-> Classic KD often mixes in a hard-label term; we use the
+              soft target alone, so the arms differ only in their text.
+        \item<4-> \textbf{Our setting}: $T = 1$ for every arm (not swept;
+              see limitations).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \begin{block}{In our experiment}
+        \footnotesize
+        \arm{human} and \arm{ref\_hardlabel} train on the \emph{same}
+        cleaned GSM8K solutions:
+        \begin{itemize}
+          \item \arm{human}: forward KL to the teacher's distribution
+          \item \arm{ref\_hardlabel}: cross-entropy on the correct token
+        \end{itemize}
+        The difference between them measures what the soft targets add
+        (results, part 7).
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---- moved from sections/03-kl-onpolicy.tex
+% ------------------------------------------------------------------
+\begin{frame}{Which way round? Forward vs reverse KL\hfill\est\ \who{T1}}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \small
+      \textbf{Forward KL} $\;\mathrm{KL}(p_T \,\|\, p_S)$: mass-covering.
+      The student must put probability wherever the teacher does.
+      \vspace{0.15cm}
+
+      \uncover<3->{\textbf{Reverse KL} $\;\mathrm{KL}(p_S \,\|\, p_T)$:
+      mode-seeking. The student is punished for mass where the teacher
+      has little, so it commits to one mode \src{Gu et al., 2024}.}
+      \vspace{0.15cm}
+
+      \begin{uncoverenv}<4->
+      \begin{keybox}
+        \footnotesize We use \textbf{forward KL} for all four main arms, the
+        classic distillation target. Reverse KL on \arm{onpolicy} was a
+        stretch run and was not done.
+      \end{keybox}
+      \end{uncoverenv}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[kdaxis,width=6.8cm,height=4.9cm,
+            domain=-5:5,samples=121,ymin=0,ymax=0.72,
+            axis lines=left,xtick=\empty,ytick=\empty,
+            xlabel={possible continuations},ylabel={probability},
+            legend pos=north west,legend cell align=left]
+          \addplot[kdnavy,very thick] {0.5*exp(((x+2)*(x+2))/(-0.72))/(0.6*sqrt(2*pi))
+                                     + 0.5*exp(((x-2)*(x-2))/(-0.72))/(0.6*sqrt(2*pi))};
+          \addplot[kdblue,thick,dashed,visible on=<2->] {exp((x*x)/(-8.72))/(2.09*sqrt(2*pi))};
+          \addplot[kdorange,thick,densely dotted,visible on=<3->] {exp(((x-2)*(x-2))/(-0.845))/(0.65*sqrt(2*pi))};
+          \legend{teacher, forward-KL student, reverse-KL student}
+        \end{axis}
+      \end{tikzpicture}
+
+      {\tiny\color{kdgray} Illustration: a two-mode teacher and the best single-mode student under each divergence.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---- moved from sections/05-design.tex
+% ------------------------------------------------------------- T2
+\begin{frame}{Four arms, one difference\hfill\who{T2}}
+  \small
+  \renewcommand{\arraystretch}{1.04}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.8cm}l@{}}
+    \toprule
+    \textbf{Arm} & \textbf{Training text} & \textbf{Target} & \textbf{Teacher model} \\
+    \midrule
+    \uncover<1->{\arm{human}} & \uncover<1->{cleaned GSM8K solutions} & \uncover<1->{forward KL to the teacher} & \uncover<1->{needed} \\
+    \uncover<2->{\arm{teacher}} & \uncover<2->{teacher answers, generated once (greedy)} & \uncover<2->{forward KL to the teacher} & \uncover<2->{needed} \\
+    \uncover<3->{\arm{onpolicy}} & \uncover<3->{the student's own answers, new at every step} & \uncover<3->{forward KL to the teacher} & \uncover<3->{needed} \\
+    \uncover<4->{\arm{ref\_hardlabel}} & \uncover<4->{cleaned GSM8K solutions} & \uncover<4->{cross-entropy on the correct token} & \uncover<4->{not used} \\
+    \midrule
+    \uncover<5->{\arm{ref\_student0}} & \multicolumn{3}{l}{\uncover<5->{reference: the untrained student, evaluated once (62.0\%)}} \\
+    \uncover<5->{\arm{ref\_teacher}} & \multicolumn{3}{l}{\uncover<5->{reference: the teacher itself, evaluated once (90.3\%)}} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.1cm}
+  \begin{uncoverenv}<6->
+  \begin{keybox}
+    \footnotesize Identical in every arm: the 2,000 questions, their order, 500 steps, optimizer,
+    learning rate, maximum length. The \textbf{only} difference is the training text
+    (and the target, for the hard-label reference).
+  \end{keybox}
+  \end{uncoverenv}
+\end{frame}
+
+% ---- moved from sections/04-literature.tex
+% ------------------------------------------------------------------
+\begin{frame}{What is still open, and where we fit\hfill\est\ \who{E2}}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Open points in the literature}
+        \footnotesize
+        \begin{itemize}
+          \item On-policy distillation helps only when teacher and student
+                ``think'' compatibly and the teacher knows something new;
+                same-family pairs can look identical
+                \src{Li et al., 2026}.
+          \item Recommended recipe: off-policy warm-up, then on-policy
+                \src{Song and Zheng, 2026}.
+          \item Published comparisons change several things at once
+                (data, target, compute), so the source of the text is
+                rarely isolated.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Our contribution}
+        \footnotesize
+        \begin{itemize}
+          \item One target for every arm (forward KL to the teacher's full
+                distribution).
+          \item Equal updates, identical questions in identical order.
+          \item A small, cheap setting: a 0.6B student, a 4B teacher,
+                free Kaggle GPUs, three seeds.
+          \item Checked that there is something to distil first
+                (headroom test, part 5).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  \begin{todobox}{E2's literature map (theory note is still empty)}
+    Fill \repofile{notes/theory/e2-literature-map-gsm8k-grading.md}. Verify every
+    reference against the paper itself (the bib file says ``verify''); Ross et al.
+    2011, Li et al. 2026 and Song and Zheng 2026 still need entries in
+    \repofile{report/references.bib}.
+  \end{todobox}
+\end{frame}
+
 % ------------------------------------------------------------------
 \begin{frame}{References\hfill\who{E2}}
   \begin{columns}[T]

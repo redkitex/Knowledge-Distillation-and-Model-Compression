@@ -6,7 +6,7 @@
 % Rule from the brief: group papers by the question they answer, do not
 % present one paper per slide.
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenter: E2 \quad $\cdot$ \quad 8 minutes}
+\renewcommand{\sectioninfo}{Presenter: E2 \quad $\cdot$ \quad 10 minutes, with grading}
 \section{What the literature establishes}
 
 % ------------------------------------------------------------------
@@ -32,44 +32,139 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{What is still open, and where we fit\hfill\est\ \who{E2}}
+% The next five frames come from E2's version of the team presentation.
+% They replace "What is still open, and where we fit" (now in 10-backup.tex).
+\begin{frame}{How distillation evolved toward on-policy\hfill\est\ \who{E2}}
+  \centering
+  \begin{tikzpicture}[
+      stepbox/.style={draw=kdgray!60,fill=white,rounded corners=3pt,text width=3.55cm,
+                      minimum height=2.1cm,align=flush left,inner sep=5pt,anchor=north west,
+                      font=\footnotesize}]
+    \node[stepbox] (a) at (0,0)
+      {{\color{kdblue}\textbf{1 $\cdot$ Logit matching}}\\[3pt]
+       \textbf{Soft targets beat hard labels.}\\[3pt]
+       {\scriptsize\color{kdgray} Hinton et al. (2015); Furlanello et al. (2018)}};
+    \node[stepbox] (b) at (4.6,0)
+      {{\color{kdblue}\textbf{2 $\cdot$ Sequence-level KD}}\\[3pt]
+       \textbf{Fine-tune on cached teacher outputs.}\\[3pt]
+       {\scriptsize\color{kdgray} Kim \& Rush (2016); DeepSeek-R1 (2025)}};
+    \node[stepbox,draw=kdteal,fill=kdteal!8] (c) at (9.2,0)
+      {{\color{kdteal}\textbf{3 $\cdot$ On-policy KD}}\\[3pt]
+       \textbf{Teacher scores live student rollouts.}\\[3pt]
+       {\scriptsize\color{kdteal} GKD (2024); Qwen3 (2025)}};
+    \draw[flow] (a.east) -- (b.west);
+    \draw[flow] (b.east) -- (c.west);
+  \end{tikzpicture}
+
+  \vspace{0.45cm}
+  \begin{itemize}\small
+    \item \textbf{Key shift:} moves from static datasets to correcting the student's own errors.
+    \item \textbf{Our focus:} hold forward KL fixed to isolate the text source alone.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Fidelity is not the same as accuracy\hfill\est\ \who{E2}}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \begin{block}{Open points in the literature}
-        \footnotesize
-        \begin{itemize}
-          \item On-policy distillation helps only when teacher and student
-                ``think'' compatibly and the teacher knows something new;
-                same-family pairs can look identical
-                \src{Li et al., 2026}.
-          \item Recommended recipe: off-policy warm-up, then on-policy
-                \src{Song and Zheng, 2026}.
-          \item Published comparisons change several things at once
-                (data, target, compute), so the source of the text is
-                rarely isolated.
-        \end{itemize}
-      \end{block}
+    \begin{column}{0.47\textwidth}
+      {\color{kdblue}\large\bfseries Teacher fidelity\par}
+      \vspace{0.25cm}
+      \small
+      \textbf{Goal:} match Qwen3-4B's next-token probabilities.\par\vspace{0.15cm}
+      \textbf{Signal:} final-answer agreement with the teacher.\par\vspace{0.15cm}
+      {\color{kdgray}\textbf{Trap:} the student inherits the teacher's mistakes too.}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{Our contribution}
-        \footnotesize
-        \begin{itemize}
-          \item One target for every arm (forward KL to the teacher's full
-                distribution).
-          \item Equal updates, identical questions in identical order.
-          \item A small, cheap setting: a 0.6B student, a 4B teacher,
-                free Kaggle GPUs, three seeds.
-          \item Checked that there is something to distil first
-                (headroom test, part 5).
-        \end{itemize}
-      \end{block}
+    \begin{column}{0.47\textwidth}
+      {\color{kdteal}\large\bfseries Task accuracy\par}
+      \vspace{0.25cm}
+      \small
+      \textbf{Goal:} correct answers on unseen GSM8K items.\par\vspace{0.15cm}
+      \textbf{Signal:} exact match across the 1,319 test questions.\par\vspace{0.15cm}
+      {\color{kdgray}\textbf{Insight:} accuracy rises even without perfect mimicry.}
     \end{column}
   \end{columns}
-  \vspace{0.15cm}
-  \begin{todobox}{E2's literature map (theory note is still empty)}
-    Fill \repofile{notes/theory/e2-literature-map-gsm8k-grading.md}. Verify every
-    reference against the paper itself (the bib file says ``verify''); Ross et al.
-    2011, Li et al. 2026 and Song and Zheng 2026 still need entries in
-    \repofile{report/references.bib}.
-  \end{todobox}
+  \vfill
+  {\scriptsize\color{kdgray} Stanton et al. (2021): students can improve generalization while
+  remaining imperfect teacher copies.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Three conditions for on-policy gains\hfill\est\ \who{E2}}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \begin{tcolorbox}[colback=kdpaler,colframe=kdgray!40,boxrule=0.5pt,arc=3pt,
+          left=5pt,right=5pt,top=5pt,bottom=5pt,height=2.6cm]
+        {\small\bfseries\color{kdnavy} Compatible thinking\par}
+        \vspace{0.12cm}
+        \footnotesize\raggedright Aligned reasoning styles required.\par
+        \vspace{0.12cm}
+        \src{Li et al., 2026}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{tcolorbox}[colback=kdteal!8,colframe=kdteal!60,boxrule=0.5pt,arc=3pt,
+          left=5pt,right=5pt,top=5pt,bottom=5pt,height=2.6cm]
+        {\small\bfseries\color{kdnavy} Verified headroom\par}
+        \vspace{0.12cm}
+        \footnotesize Teacher must know more.\par
+        \vspace{0.12cm}
+        {\scriptsize\bfseries\color{kdteal} +28.3 points on 1,319 questions}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{tcolorbox}[colback=kdpaler,colframe=kdgray!40,boxrule=0.5pt,arc=3pt,
+          left=5pt,right=5pt,top=5pt,bottom=5pt,height=2.6cm]
+        {\small\bfseries\color{kdnavy} Warm-up vs direct\par}
+        \vspace{0.12cm}
+        \footnotesize\raggedright Off-policy warm-up aids stability.\par
+        \vspace{0.12cm}
+        \src{Song and Zheng, 2026}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Isolating text source from loss target\hfill\est\ \who{E2}}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}l l l l@{}}
+    \toprule
+    \textbf{Recipe} & \textbf{Training text} & \textbf{Loss target} & \textbf{What changes} \\
+    \midrule
+    \textbf{DeepSeek-R1 (2025)} & Teacher text & Hard labels (SFT) & {\color{kdgray} Text and target} \\
+    \textbf{Qwen3 stage 2 (2025)} & Student text & Teacher logits & {\color{kdgray} Text and stage} \\
+    \textbf{GKD / MiniLLM (2024)} & Mixed / student & Forward / reverse KL & {\color{kdgray} Text and divergence} \\
+    \midrule
+    {\color{kdteal}\textbf{Our B3 experiment}} & \textbf{Human / teacher / own} & \textbf{Forward KL ($T = 1$)} & {\color{kdteal}\textbf{Only the text source}} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{What theory predicts for our four arms\hfill\est\ \who{E2}}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      armlabel/.style={anchor=west,font=\small\ttfamily\bfseries},
+      bartext/.style={anchor=west,font=\scriptsize\bfseries,text=white}]
+    \foreach \yy in {0,-0.75,-1.5,-2.25}
+      \fill[kdlight,rounded corners=2pt] (2.6,\yy-0.25) rectangle (13.2,\yy+0.25);
+    \node[armlabel,text=kdteal] at (0,0) {onpolicy};
+    \fill[kdteal,rounded corners=2pt] (2.6,-0.25) rectangle (12.4,0.25);
+    \node[bartext] at (2.7,0) {1st $\cdot$ Fixes exposure bias on student rollouts};
+    \node[armlabel,text=kdblue] at (0,-0.75) {teacher};
+    \fill[kdblue,rounded corners=2pt] (2.6,-1.0) rectangle (9.8,-0.5);
+    \node[bartext] at (2.7,-0.75) {2nd $\cdot$ Matches teacher style, off-policy gap};
+    \node[armlabel,text=kdink] at (0,-1.5) {human};
+    \fill[kdgray,rounded corners=2pt] (2.6,-1.75) rectangle (8.1,-1.25);
+    \node[bartext] at (2.7,-1.5) {3rd $\cdot$ Style mismatch with Qwen3-4B};
+    \node[armlabel,text=kdgray] at (0,-2.25) {ref\_hardlabel};
+    \fill[kdgray!45,rounded corners=2pt] (2.6,-2.5) rectangle (6.3,-2.0);
+    \node[bartext] at (2.7,-2.25) {4th $\cdot$ Loses soft targets};
+  \end{tikzpicture}
+
+  \vfill
+  \raggedright
+  {\scriptsize\color{kdgray} Next: how we grade answers, then E1 tests these predictions
+  against the 90.3\% teacher vs the 62.0\% untrained student.}
 \end{frame}

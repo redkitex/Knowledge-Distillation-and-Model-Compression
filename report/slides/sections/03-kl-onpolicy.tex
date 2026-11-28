@@ -4,52 +4,11 @@
 % Agarwal et al. 2024 (GKD), Bengio et al. 2015, Song & Zheng 2026 summary
 % in notes/emre-notes-on-sources.txt.
 % Theory note: notes/theory/t1-kl-directions-exposure-bias.md
+% The forward/reverse KL slide is now T2's version in 02-kd-basics.tex
+% (team presentation); this section's earlier KL frame is in 10-backup.tex.
 % =====================================================================
 \renewcommand{\sectioninfo}{Presenter: T1 \quad $\cdot$ \quad 6 minutes}
 \section{KL directions and on-policy training}
-
-% ------------------------------------------------------------------
-\begin{frame}{Which way round? Forward vs reverse KL\hfill\est\ \who{T1}}
-  \begin{columns}[c]
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Forward KL} $\;\mathrm{KL}(p_T \,\|\, p_S)$: mass-covering.
-      The student must put probability wherever the teacher does.
-      \vspace{0.15cm}
-
-      \uncover<3->{\textbf{Reverse KL} $\;\mathrm{KL}(p_S \,\|\, p_T)$:
-      mode-seeking. The student is punished for mass where the teacher
-      has little, so it commits to one mode \src{Gu et al., 2024}.}
-      \vspace{0.15cm}
-
-      \begin{uncoverenv}<4->
-      \begin{keybox}
-        \footnotesize We use \textbf{forward KL} for all four main arms, the
-        classic distillation target. Reverse KL on \arm{onpolicy} was a
-        stretch run and was not done.
-      \end{keybox}
-      \end{uncoverenv}
-    \end{column}
-    \begin{column}{0.50\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[kdaxis,width=6.8cm,height=4.9cm,
-            domain=-5:5,samples=121,ymin=0,ymax=0.72,
-            axis lines=left,xtick=\empty,ytick=\empty,
-            xlabel={possible continuations},ylabel={probability},
-            legend pos=north west,legend cell align=left]
-          \addplot[kdnavy,very thick] {0.5*exp(((x+2)*(x+2))/(-0.72))/(0.6*sqrt(2*pi))
-                                     + 0.5*exp(((x-2)*(x-2))/(-0.72))/(0.6*sqrt(2*pi))};
-          \addplot[kdblue,thick,dashed,visible on=<2->] {exp((x*x)/(-8.72))/(2.09*sqrt(2*pi))};
-          \addplot[kdorange,thick,densely dotted,visible on=<3->] {exp(((x-2)*(x-2))/(-0.845))/(0.65*sqrt(2*pi))};
-          \legend{teacher, forward-KL student, reverse-KL student}
-        \end{axis}
-      \end{tikzpicture}
-
-      {\tiny\color{kdgray} Illustration: a two-mode teacher and the best single-mode student under each divergence.}
-    \end{column}
-  \end{columns}
-\end{frame}
 
 % ------------------------------------------------------------------
 \begin{frame}{Exposure bias: practising on someone else's text\hfill\est\ \who{T1}}

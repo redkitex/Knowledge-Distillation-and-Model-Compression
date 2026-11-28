@@ -74,10 +74,9 @@
     \begin{column}{0.48\textwidth}
       \begin{alertblock}{Still open: marked with orange boxes}
         \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Theory notes of T1 and E2; parts 3 and 4 drafted from
+          \item Theory notes of T1 and E2; parts 3 and 7 drafted from
                 our source notes, owners to check
-          \item T2's examples on the soft-targets slide
-          \item Team names on the title slide
+          \item T2's examples on the ``Two ideas we build on'' slide
           \item Dress rehearsal: check the 60-minute timing
         \end{itemize}
       \end{alertblock}
@@ -87,25 +86,29 @@
 
 % ------------------------------------------------------------ roadmap
 \begin{frame}{Roadmap: one lecture, six speakers\hfill\who{T3}}
-  \centering\small
-  \begin{tabular}{@{}r l l r@{}}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{9.6cm} l r@{}}
     \toprule
-    & Part & Presenter & Minutes \\
+    \# & Part & Presenter & Minutes \\
     \midrule
-    1 & Motivation and research question & T3 & 6 \\
-    2 & Distillation basics: soft targets and temperature & T2 & 8 \\
-    3 & KL directions, on-policy training, exposure bias & T1 & 6 \\
-    4 & What the literature establishes & E2 & 8 \\
-    5 & Experiment design and pipeline & T3, T2, T1 & 10 \\
-    6 & Evaluation method & E2, E1 & 4 \\
-    7 & Results & E1, E3 & 10 \\
-    8 & Interpretation and limitations & E1, E3 & 5 \\
-    9 & Conclusion and reproducibility & E3 & 3 \\
+    1  & Why distil language models, DeepSeek-R1 and Qwen3, our question & T3 & 6 \\
+    2  & Distillation basics: soft targets and temperature, KL & T2 & 7 \\
+    3  & On- vs off-policy training, exposure bias & T1 & 6 \\
+    4  & Setup: models, data, seeds, compute, the headroom test & T3 & 4 \\
+    5  & The four arms and how their text is built & T2 & 3 \\
+    6  & Training loop and how we kept the arms fair (equal updates) & T1 & 4 \\
+    7  & Literature map: what's established, what's open, what it predicts for
+         our arms, then how answers are graded & E2 & 10 \\
+    8  & How we measure, then main results: accuracy per arm, all seeds & E1 & 8 \\
+    9  & Secondary results: answer length, agreement with the teacher, size and speed & E3 & 4 \\
+    10 & Interpretation & E1 & 2 \\
+    11 & Limitations and alternative explanations, conclusion and how to reproduce & E3 & 6 \\
     \midrule
-      & \textbf{Total} & & \textbf{60} \\
+       & \textbf{Total} & & \textbf{60} \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.25cm}
+  \vspace{0.15cm}
   {\scriptsize\color{kdgray} Labels on the slides:\ \est\ from the literature \quad \ours\ from our own runs}
 \end{frame}

@@ -59,19 +59,19 @@
 % ------------------------------------------------------------------
 \begin{frame}{Two things change at once in these recipes\hfill\est\ \who{T3}}
   \begin{columns}[c]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.59\textwidth}
       \centering
       \begin{tikzpicture}[font=\scriptsize,
           cell/.style={draw=kdgray,minimum width=2.5cm,minimum height=1.15cm,align=center}]
         \node[cell,fill=kdlight] (a) at (0,0) {DeepSeek-R1\\(teacher text, text only)};
-        \node[cell,fill=white] (b) at (2.5,0) {};
-        \node[cell,fill=white] (c) at (0,-1.15) {};
-        \node[cell,fill=kdteal!12] (d) at (2.5,-1.15) {Qwen3 stage 2\\(own text, probabilities)};
+        \node[cell,fill=white] (b) at (2.5,0) {our \textbf{teacher} arm};
+        \node[cell,fill=white,text=kdgray] (c) at (0,-1.15) {(not studied)};
+        \node[cell,fill=kdteal!12] (d) at (2.5,-1.15) {Qwen3 stage 2\\our \textbf{onpolicy} arm};
         \node[font=\scriptsize\bfseries,text=kdnavy] at (1.25,1.1) {What the student is trained to match};
         \node[font=\tiny,text=kdgray] at (0,0.75) {only the text};
         \node[font=\tiny,text=kdgray] at (2.5,0.75) {teacher probabilities};
-        \node[font=\tiny,text=kdgray,rotate=90] at (-1.55,0) {teacher text};
-        \node[font=\tiny,text=kdgray,rotate=90] at (-1.55,-1.15) {own text};
+        \node[font=\tiny,text=kdgray,rotate=90,align=center] at (-1.55,0) {teacher's\\text};
+        \node[font=\tiny,text=kdgray,rotate=90,align=center] at (-1.55,-1.15) {student's\\own text};
         \node[font=\scriptsize\bfseries,text=kdnavy,rotate=90] at (-1.95,-0.57) {Training text};
         % our experiment: fix the target, vary the text
         \draw[kdorange,very thick,rounded corners=3pt,visible on=<2->]
@@ -80,7 +80,7 @@
           at (3.85,-0.57) {Our experiment:\\fix the target,\\vary the text};
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.38\textwidth}
       \small
       \begin{itemize}
         \item<1-> R1 changes \emph{both}: teacher text \emph{and} a
@@ -89,7 +89,8 @@
               the full distribution.
         \item<2-> So which part helps? We keep the target fixed
               (the teacher's full next-token distribution) and change
-              \textbf{only} where the training text comes from.
+              \textbf{only} where the training text comes from: human,
+              teacher or the student itself.
       \end{itemize}
     \end{column}
   \end{columns}

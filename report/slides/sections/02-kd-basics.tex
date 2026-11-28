@@ -1,82 +1,138 @@
 % =====================================================================
-% 02-kd-basics.tex -- Distillation basics.  T2, 8 min
+% 02-kd-basics.tex -- Distillation basics.  T2, 7 min
 % Sources: Hinton et al. 2015 and Furlanello et al. 2018 (seed papers),
 %          Kim & Rush 2016; notes/emre-notes-on-sources.txt (Mansourian
 %          survey summary). Theory note: notes/theory/t2-soft-targets-temperature.md
+% Slides 1-4 and their figures (figures/) come from T2's version of the
+% team presentation (B3 Presentation.pdf). The two frames they replaced
+% ("Soft targets carry more than the right answer", "The distillation
+% loss") are kept in 10-backup.tex.
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenter: T2 \quad $\cdot$ \quad 8 minutes}
+\renewcommand{\sectioninfo}{Presenter: T2 \quad $\cdot$ \quad 7 minutes}
 \section{Distillation basics}
 
 % ------------------------------------------------------------------
-\begin{frame}{Soft targets carry more than the right answer\hfill\est\ \who{T2}}
-  \begin{columns}[c]
+\begin{frame}{What is distillation?\hfill\who{T2}}
+  \begin{columns}[T]
     \begin{column}{0.46\textwidth}
-      \small
-      \begin{itemize}
-        \item<1-> \textbf{Hard label}: only the correct next token counts
-              (one-hot).
-        \item<1-> \textbf{Soft target}: the teacher's probability for
-              \emph{every} token, including the wrong ones.
-        \item<2-> Which wrong answers look almost right is information:
-              Hinton calls it \emph{dark knowledge}.
-        \item<3-> A temperature $T$ softens the distribution and makes
-              that information visible:
-              \[
-                p_i(T) = \frac{\exp(z_i/T)}{\sum_j \exp(z_j/T)}
-              \]
-      \end{itemize}
-      \vspace{-0.15cm}
-      \src{Hinton, Vinyals and Dean, 2015}
+      \footnotesize
+      \textbf{Hard labels:} correct output (one-hot).
+
+      \vspace{0.12cm}
+      \textbf{Soft targets:} class probabilities. Relative probabilities of
+      incorrect answers (`dark knowledge') tell us a lot about how the model
+      generalises.
+
+      \vspace{0.12cm}
+      If the model is very confident, other probabilities will be close to 0,
+      thus having very little influence. Temperature $T$ is used to soften
+      (flatten) the distribution over classes.
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
-      \begin{tikzpicture}
-        \begin{axis}[kdaxis,
-            width=7.0cm,height=5.0cm,
-            ybar,bar width=8pt,
-            ymin=0,ymax=0.85,
-            symbolic x coords={a,b,c,d,e},
-            xtick=data,
-            xticklabels={18,17,16,81,x},
-            ylabel={probability},
-            xlabel={next token after ``... so the answer is''},
-            legend pos=north east,
-            legend cell align=left,
-            enlarge x limits=0.15]
-          \addplot[fill=kdblue,draw=kdblue] coordinates
-            {(a,0.745) (b,0.166) (c,0.061) (d,0.023) (e,0.005)};
-          \addplot[fill=kdorange,draw=kdorange,visible on=<3->] coordinates
-            {(a,0.393) (b,0.239) (c,0.171) (d,0.123) (e,0.074)};
-          \legend{$T=1$, $T=3$}
-        \end{axis}
-      \end{tikzpicture}
+      \raisebox{0.35cm}{\includegraphics[height=1.45cm]{figures/mnist_digit.png}}\hspace{0.15cm}%
+      \includegraphics[width=0.74\linewidth]{figures/soft_vs_hard_targets.jpg}
 
-      {\tiny\color{kdgray} Illustration with made-up logits $z=(4.0,\,2.5,\,1.5,\,0.5,\,-1.0)$.}
+      {\tiny\color{kdgray} Illustrative example of a prediction for the MNIST digit on the left}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{columns}[c]
+    \begin{column}{0.28\textwidth}
+      \[
+        p_v = \frac{\exp(z_v/T)}{\sum_i \exp(z_i/T)}
+      \]
+      \src{Hinton et al., 2015}
+    \end{column}
+    \begin{column}{0.70\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/temperature_T1_T2_T4.jpg}
+
+      {\tiny\color{kdgray} The effect of different $T$ values on the probability distribution}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{The distillation loss\hfill\est\ \who{T2}}
+\begin{frame}{How do we measure loss?\hfill\who{T2}}
   \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \small
-      Match the student's distribution $p_S$ to the teacher's $p_T$ with
-      the Kullback--Leibler divergence, token by token:
-      \[
-        \mathcal{L} \;=\; T^2 \cdot \mathrm{KL}\!\left(p_T^{(T)} \,\middle\|\, p_S^{(T)}\right)
-        \;=\; T^2 \sum_{v} p_T^{(T)}(v)\,\log\frac{p_T^{(T)}(v)}{p_S^{(T)}(v)}
-      \]
-      \begin{itemize}
-        \item<2-> The $T^2$ factor keeps the gradient size comparable
-              across temperatures \src{Hinton et al., 2015}.
-        \item<3-> Classic KD often mixes in a hard-label term; we use the
-              soft target alone, so the arms differ only in their text.
-        \item<4-> \textbf{Our setting}: $T = 1$ for every arm (not swept;
-              see limitations).
-      \end{itemize}
+    \begin{column}{0.62\textwidth}
+      \footnotesize
+      We use the Kullback--Leibler (KL) divergence to compare the
+      distributions of the teacher and the student at each token (at one
+      position in the context).
+
+      \vspace{0.1cm}
+      \centering
+      \includegraphics[width=\linewidth]{figures/kl_example_distributions.jpg}
+
+      {\tiny\color{kdgray} Example next-token probability distributions of a teacher and a student at position $t$}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.36\textwidth}
+      \vspace{0.3cm}
+      \[
+        \mathrm{KL}(p \,\|\, q) = \sum_{v \in \mathcal{V}} p_v \log \frac{p_v}{q_v}
+      \]
+      \vspace{0.2cm}
+
+      \footnotesize The first distribution weights the terms
+      (KL is not symmetric).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Forward vs reverse KL\hfill\who{T2}}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \textbf{Forward KL}: high divergence when the student ignores a token
+      the teacher likes $\Rightarrow$ the student learns to put probability
+      where the teacher does (`mass-covering' or `zero-avoiding').
+
+      \vspace{0.1cm}
+      \centering
+      \includegraphics[width=\linewidth]{figures/kl_forward_vs_reverse.jpg}
+
+      {\tiny\color{kdgray} Forward vs reverse KL of the probability distributions on the previous slide}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \[
+        \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
+        = \sum_{v \in \mathcal{V}} p_{T,v}(c_t) \log \frac{p_{T,v}(c_t)}{p_{S,v}(c_t)}
+      \]
+      \vspace{0.1cm}
+
+      \textbf{Reverse KL}: high divergence where the student likes a token but
+      the teacher does not $\Rightarrow$ the student learns to settle on one of
+      the teacher's modes (`mode-seeking' or `zero-forcing') \src{Gu et al., 2024}.
+      \[
+        \mathrm{KL}\big(p_S(c_t) \,\|\, p_T(c_t)\big)
+        = \sum_{v \in \mathcal{V}} p_{S,v}(c_t) \log \frac{p_{S,v}(c_t)}{p_{T,v}(c_t)}
+      \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{How do we enforce learning?\hfill\who{T2}}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      The cost function is then the average KL divergence over all $M$
+      positions in the response:
+      \[
+        \mathcal{C} = \frac{1}{|M|} \sum_{t \in M} \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
+      \]
+      We also multiply this by a factor of $T^2$ to keep the gradient size
+      comparable across temperatures ($T = 1$).
+
+      \vspace{0.15cm}
+      If we use hard labels instead of the teacher's probability
+      distribution, it becomes the same as cross-entropy.
+    \end{column}
+    \begin{column}{0.41\textwidth}
       \begin{block}{In our experiment}
         \footnotesize
         \arm{human} and \arm{ref\_hardlabel} train on the \emph{same}
@@ -85,15 +141,14 @@
           \item \arm{human}: forward KL to the teacher's distribution
           \item \arm{ref\_hardlabel}: cross-entropy on the correct token
         \end{itemize}
-        The difference between them measures what the soft targets add
-        (results, part 7).
+        The gap between them is what the soft targets add (results, part 7).
       \end{block}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Two seed papers, two ideas we build on\hfill\est\ \who{T2}}
+\begin{frame}{Two ideas we build on\hfill\est\ \who{T2}}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{block}{Born-Again Networks \src{Furlanello et al., 2018}}
