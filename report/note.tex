@@ -1,0 +1,654 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  10pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Whose text should a small model practise on? Distilling Qwen3-4B into Qwen3-0.6B on GSM8K},
+  pdfauthor={TODO names of all six members},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Whose text should a small model practise on? Distilling Qwen3-4B
+into Qwen3-0.6B on GSM8K}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{AAI2 Practical Project B3: Knowledge Distillation and Model
+Compression}
+\author{TODO names of all six members}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+
+
+\section{Problem and motivation}\label{problem-and-motivation}
+
+Large language models reason well but are costly to run, so small models
+are often trained to imitate large ones: knowledge distillation (Hinton
+et al. 2015; Xu et al. 2024). Our starting gap is large. On the 1,319
+GSM8K test questions (Cobbe et al. 2021), \texttt{Qwen3-4B} scores
+90.3\% and the 6.7\(\times\) smaller \texttt{Qwen3-0.6B} 62.0\%
+(Table~\ref{tbl-accuracy}).
+
+Current recipes disagree on \emph{what text} the student should learn
+from. The small DeepSeek-R1 models are fine-tuned on teacher-written
+answers, text only and \emph{off-policy} (DeepSeek-AI 2025; Kim and Rush
+2016). The small Qwen3 models add an \emph{on-policy} stage, in which
+the student writes its own answers and is pulled towards the teacher's
+next-token distribution on them (Qwen Team 2025; Agarwal et al. 2024).
+Because these recipes change both the text and the target, we fix the
+target and vary only the text: \emph{at an equal number of updates, does
+training on human, teacher or the student's own text change how much
+\texttt{Qwen3-0.6B} learns from \texttt{Qwen3-4B}?} A hard-label arm on
+the human text measures what the soft targets add.
+
+\section{Theoretical background}\label{theoretical-background}
+
+\emph{TODO (T2).}
+
+\textbf{Exposure bias and on-policy training.} A language model is
+trained with the true previous tokens as input, but at test time it must
+continue from its own tokens. An early mistake is then fed back as input
+and can lead the model into states it never saw during training, so
+errors can grow along the answer (Bengio et al. 2015). Imitation
+learning makes this precise. A policy that errs with probability
+\(\epsilon\) on the expert's states can accumulate a cost of order
+\(H^2\epsilon\) over a horizon of \(H\) steps, while training on the
+states the learner itself visits, labelled by the expert, reduces this
+to order \(H\epsilon\) when the expert can recover from the learner's
+mistakes (Ross et al. 2011). Generalized knowledge distillation carries
+this idea over to language models: the student writes its own answer,
+and the teacher's next-token distribution is the target at every
+position of it (Agarwal et al. 2024). In this view, supervised and
+on-policy distillation are one objective with two independent choices,
+the source of the text and the divergence. The theory does not guarantee
+a gain in practice: the teacher must still give useful guidance after a
+student mistake, and a same-family teacher may have little new to offer
+(Song and Zheng 2026; Li et al. 2026).
+
+\textbf{KL directions.} The divergence can be taken in two directions.
+Forward KL, \(\mathrm{KL}(p_T\,\|\,p_S)\), weights every token by the
+teacher's probability and pushes the student to cover all tokens the
+teacher finds likely. Reverse KL, \(\mathrm{KL}(p_S\,\|\,p_T)\), weights
+by the student's probability and makes it concentrate on the teacher's
+most likely tokens, which gives less diverse but often cleaner text
+(Agarwal et al. 2024; Gu et al. 2024). Neither is better on every task
+(Agarwal et al. 2024). We fix forward KL in all soft-target arms and
+change only the text. Forward KL is also the only direction that
+contains ordinary fine-tuning as a special case: against a one-hot
+target it reduces to the cross-entropy on the reference token, so
+\texttt{human} and \texttt{ref\_hardlabel} differ only in soft versus
+hard targets.
+
+\section{Relevant literature}\label{relevant-literature}
+
+\emph{TODO (E2).}
+
+\section{Experimental design}\label{experimental-design}
+
+\textbf{Arms and loss.} The student \texttt{Qwen3-0.6B} learns from the
+frozen teacher \texttt{Qwen3-4B}. Both share one tokenizer, so their
+next-token distributions can be compared position by position. The four
+arms differ only in the training text or in the target. \texttt{human}
+trains on the cleaned GSM8K solutions, \texttt{teacher} on answers the
+teacher wrote once with greedy decoding, and \texttt{onpolicy} on four
+answers the student samples at every step, at temperature 0.7 with top-p
+0.8 and top-k 20. In these three arms the loss is the forward KL from
+the teacher's to the student's next-token distribution at distillation
+temperature 1, averaged over all answer tokens of the step, with prompt
+and padding masked out. \texttt{ref\_hardlabel} uses the same text as
+\texttt{human} but cross-entropy on the human's token, which isolates
+what the soft targets add.
+
+\textbf{Equal updates and seeds.} Every arm makes 500 AdamW updates of
+four questions each, one pass over a fixed pool of 2,000 training
+questions, with learning rate \(5\cdot10^{-6}\), gradient clipping at
+1.0 and at most 512 new tokens. The order of the questions depends only
+on the seed, through a random generator of its own, and on-policy
+sampling is re-seeded from seed and step. The hash of every step's
+question ids is logged: in all three seeds the four arms saw identical
+hashes at all 500 steps, and no step was skipped, because an
+out-of-memory error repeats the step instead of dropping it. Seeds 1, 2
+and 3 therefore change only the question order and, for
+\texttt{onpolicy}, the sampled answers.
+
+\emph{TODO (E2).}
+
+\textbf{Statistics.} We report every accuracy with a 95\% Wilson
+interval (Wilson 1927; Brown et al. 2001). All runs answer the same
+1,319 test questions, so we compare arms with paired differences (Miller
+2024) and a paired bootstrap over questions (10,000 resamples, fixed
+seed) (Efron and Tibshirani 1993). This interval covers the choice of
+test questions but not training noise, so we show each of the three
+seeds separately with their mean and range, and never select the best
+one. As a fidelity measure in the sense of Stanton et al. (2021), we
+also report how often the student's final answer matches the teacher's,
+both overall and on the questions the teacher gets wrong.
+
+\section{Results}\label{results}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\caption{Accuracy (\%) on all GSM8K test questions, with 95\% Wilson
+intervals. Generated by
+\protect\texttt{python\ -m\ kd.stats\ -\/-tables}.}\label{tbl-accuracy}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Arm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mean (range)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Arm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Seed 3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mean (range)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+onpolicy & 65.4 {[}62.8, 67.9{]} & 68.3 {[}65.7, 70.8{]} & 69.1 {[}66.6,
+71.6{]} & 67.6 (65.4 to 69.1) \\
+teacher & 63.5 {[}60.9, 66.1{]} & 60.2 {[}57.5, 62.8{]} & 62.5 {[}59.8,
+65.0{]} & 62.1 (60.2 to 63.5) \\
+human & 56.2 {[}53.5, 58.8{]} & 56.8 {[}54.1, 59.4{]} & 60.1 {[}57.5,
+62.7{]} & 57.7 (56.2 to 60.1) \\
+ref\_hardlabel & 40.1 {[}37.5, 42.8{]} & 41.2 {[}38.5, 43.8{]} & 42.8
+{[}40.2, 45.5{]} & 41.4 (40.1 to 42.8) \\
+ref\_teacher & - & - & - & 90.3 {[}88.6, 91.8{]} \\
+ref\_student0 & - & - & - & 62.0 {[}59.4, 64.6{]} \\
+\end{longtable}
+
+Table~\ref{tbl-accuracy} shows the accuracy of every arm and seed on the
+1,319 test questions. Before training, the student answers 62.0\%
+correctly and the teacher 90.3\%, a gap of 28.3 points. On-policy
+distillation is the only arm that improves on the untrained student in
+all three seeds: it reaches 65.4, 68.3 and 69.1\%, and the paired
+differences of +3.4, +6.3 and +7.1 points all have intervals that
+exclude zero. Training on teacher-written answers leaves the student
+where it started (−1.8 to +1.5 points, not significant in any seed).
+Training on the human solutions lowers accuracy in two seeds (−5.8 and
+−5.2 points); in the third the difference of −1.9 is not significant.
+The order of the four arms is the same in all three seeds: on-policy,
+then teacher text, then human text, then hard labels, although not every
+step in that order is significant.
+
+Compared directly, on-policy text beats teacher text by 5.6 points on
+average (+1.9, +8.1 and +6.7). The difference is significant in seeds 2
+and 3, but not in seed 1, where the interval is {[}−0.6, +4.4{]}. The
+largest effect in the experiment concerns the target rather than the
+text. On the same human solutions, matching the teacher's full
+distribution instead of the one-hot label gives +15.6 to +17.3 points,
+and the hard-label student ends about 20 points below the untrained one.
+The same arm moves by 2.7 to 3.9 points from one seed to another, more
+than half the width of a single interval, which is why we report every
+seed instead of an average alone.
+
+The teacher's answers also tell us how far each student moved towards
+it. On-policy students give the same final number as the teacher on 65.0
+to 68.8\% of the questions, against 61.0\% before training. On the 128
+questions the teacher gets wrong, they repeat its wrong answer 17 to
+23\% of the time, against 11\% before training and 13 to 18\% for the
+other soft-target arms.
+
+\textbf{Answer length, truncation, compute, and compression trade-offs.}
+All three soft-target arms produced longer evaluation responses than the
+untrained student (mean 232 tokens, 1.7\% cut off at the 512-token cap):
+\texttt{human} averaged 259--290 tokens (5.5--6.8\% truncated),
+\texttt{teacher} 268--285 tokens (4.1--8.6\% truncated), and
+\texttt{onpolicy} 272--304 tokens (6.5--10.1\% truncated;
+Figure~\ref{fig-length}). By contrast, \texttt{ref\_hardlabel} copied
+GSM8K's terse style (mean 103--147 tokens, median 79--93) yet still hit
+the cap on 3.9--12.1\% of questions due to repetitive failures.
+Truncated answers are almost always wrong (0--9\% accuracy across runs),
+so the 512-token cap costs \texttt{onpolicy} slightly more than the
+other arms. Stratifying by response length confirms that length alone
+does not explain the on-policy gain: within the two largest bands
+(128--256 and 256--384 tokens, roughly 75--82\% of answers),
+\texttt{onpolicy} beats \texttt{human} and \texttt{ref\_student0} in all
+three seeds and leads \texttt{teacher} by 11--14 points in seeds 2 and 3
+(matching \texttt{teacher} in seed 1).
+
+Holding optimizer updates equal (500 steps, 2,000 questions) did not
+hold compute or token count equal. On Kaggle T4 \(\times\) 2,
+\texttt{onpolicy} required 3.00--3.34 GPU-hours per run (21.5--23.9
+s/step; 559k--566k answer tokens), about 9\(\times\) longer than
+\texttt{teacher} (0.34--0.36 GPU-hours, 2.27--2.40 s/step; 521k tokens,
+excluding 1.47 GPU-hours of one-time sequence caching), 11\(\times\)
+longer than \texttt{human} (0.27--0.28 GPU-hours; 190k tokens), and
+15\(\times\) longer than \texttt{ref\_hardlabel} (0.20--0.22 GPU-hours;
+190k tokens). Across all 12 main runs, training took 11.84 GPU-hours and
+evaluation 10.25 GPU-hours. In terms of model compression (Zhu et al.
+2024), \texttt{Qwen3-0.6B} has 6.7\(\times\) fewer parameters than
+\texttt{Qwen3-4B} (0.6B vs 4.0B; \textasciitilde1.3 GB vs
+\textasciitilde7.7 GB in fp16) and evaluates the 1,319 test questions
+1.79\(\times\) faster before training (2,809 s vs 5,017 s on one T4 at
+batch size 8). After on-policy distillation, longer answers reduce the
+wall-clock speedup to 1.45\(\times\) (3,387--3,615 s), while closing
+roughly one fifth of the 28.3-point accuracy gap to the teacher
+(Figure~\ref{fig-accuracy}).
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{../results/figures/fig1_accuracy_per_arm.png}
+
+}
+
+\caption{\label{fig-accuracy}GSM8K test accuracy per arm across all
+three seeds with 95\% Wilson intervals and teacher/untrained baselines.}
+
+\end{figure}%
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{../results/figures/fig4_answer_length_truncation.png}
+
+}
+
+\caption{\label{fig-length}Mean generated answer length and 512-token
+truncation rate across models and arms (dots show individual seeds).}
+
+\end{figure}%
+
+\section{Interpretation}\label{interpretation}
+
+At an equal number of updates and with the same target, the source of
+the training sequences mattered: only the student's own text improved
+it. This fits the exposure-bias argument for on-policy distillation
+(Agarwal et al. 2024). An off-policy student is trained on prefixes it
+would not have written itself, whereas an on-policy student is corrected
+on the prefixes it actually produces at test time. Teacher-written text,
+the recipe behind the small DeepSeek-R1 models (DeepSeek-AI 2025), gave
+no measurable gain at our scale, which is in line with Qwen3 adding an
+on-policy stage after off-policy distillation (Qwen Team 2025). The
+agreement numbers point the same way: the on-policy students did not
+only answer more questions correctly, they also became more like the
+teacher, including some of its mistakes. Fidelity and accuracy are
+different things (Stanton et al. 2021), and here both went up.
+
+We do not claim more than this. The lead of on-policy over teacher text
+is significant in two seeds out of three. The learning rate was tuned on
+the on-policy arm and on the test set, and each on-policy update cost
+about ten times more compute than an off-policy one; both could account
+for part of the difference (Section~\ref{sec-limitations}). The clearest
+result is about the target, not the text: with identical sequences, the
+teacher's soft targets beat hard labels by about 16 points, the effect
+described by Hinton et al. (2015). The hard-label student also adopted
+the short style of the GSM8K solutions, so part of that gap may come
+from shorter reasoning and not only from the missing information in the
+non-argmax probabilities.
+
+The gains are small in absolute terms, and part of the reason is the
+student itself. Qwen3-0.6B is not a raw model: it was produced by
+distillation from larger Qwen3 models, first off-policy and then
+on-policy (Qwen Team 2025). Asking it to imitate fixed text from the
+same family therefore leaves little to learn, and the only arm that
+still found something to correct was the one trained on the student's
+own mistakes. Our runs are also short, with 2,000 training questions and
+500 updates per arm, far from the scale of the recipes that motivated
+the experiment.
+
+\section{Limitations}\label{sec-limitations}
+
+Several design constraints bound what our results establish. First, we
+compared arms at an \textbf{equal number of updates} (500 steps) rather
+than equal compute or equal answer tokens: on-policy training used
+roughly 10\(\times\) more GPU-hours than off-policy KD and saw
+\textasciitilde560k answer tokens versus 190k for \texttt{human} and
+521k for \texttt{teacher}. Under a fixed compute budget, off-policy arms
+could train on far more data or epochs. Second, the learning rate
+(\(5\times 10^{-6}\)) was selected on a 100-step pilot sweep of the
+\texttt{onpolicy} arm evaluated on the test set rather than a held-out
+validation split, which may slightly favour \texttt{onpolicy}. Third,
+our scope is narrow: one dataset (\texttt{GSM8K}, Cobbe et al. (2021)),
+one same-family model pair (\texttt{Qwen3-4B} \(\to\)
+\texttt{Qwen3-0.6B}), three seeds, 500 updates, forward KL only, greedy
+unfiltered teacher sequences (92.1\% correct), and distillation
+temperature fixed at \(T=1\) rather than tuned as in Hinton et al.
+(2015). Finally, public math benchmarks carry a documented risk of
+\textbf{pre-training data contamination} in the Qwen family ({Wu et al.}
+2025); because every arm starts from the same \texttt{Qwen3-0.6B}
+checkpoint and is graded on the same 1,319 test questions, contamination
+affects all arms alike and preserves the relative comparison, but it
+prevents interpreting absolute scores as pure out-of-distribution
+reasoning.
+
+\section{Conclusion}\label{conclusion}
+
+At equal updates and with the same target, only the student's own text
+improved \texttt{Qwen3-0.6B} on GSM8K: on-policy distillation gained 3.4
+to 7.1 points in all three seeds, while teacher and human text did not
+help. Soft targets mattered more, beating hard labels on identical text
+by 15.6 to 17.3 points. Whether on-policy text still wins at equal
+compute is the natural next experiment.
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-agarwal2024gkd}
+Agarwal, Rishabh, Nino Vieillard, Yongchao Zhou, et al. 2024.
+{``On-Policy Distillation of Language Models: Learning from
+Self-Generated Mistakes.''} \emph{International Conference on Learning
+Representations (ICLR)}. \url{https://arxiv.org/abs/2306.13649}.
+
+\bibitem[\citeproctext]{ref-bengio2015scheduled}
+Bengio, Samy, Oriol Vinyals, Navdeep Jaitly, and Noam Shazeer. 2015.
+{``Scheduled Sampling for Sequence Prediction with Recurrent Neural
+Networks.''} \emph{Advances in Neural Information Processing Systems
+(NeurIPS)} 28. \url{https://arxiv.org/abs/1506.03099}.
+
+\bibitem[\citeproctext]{ref-brown2001interval}
+Brown, Lawrence D., T. Tony Cai, and Anirban DasGupta. 2001. {``Interval
+Estimation for a Binomial Proportion.''} \emph{Statistical Science} 16
+(2): 101--33. \url{https://doi.org/10.1214/ss/1009213286}.
+
+\bibitem[\citeproctext]{ref-cobbe2021gsm8k}
+Cobbe, Karl, Vineet Kosaraju, Mohammad Bavarian, et al. 2021.
+\emph{Training Verifiers to Solve Math Word Problems}.
+\url{https://arxiv.org/abs/2110.14168}.
+
+\bibitem[\citeproctext]{ref-deepseek2025r1}
+DeepSeek-AI. 2025. \emph{DeepSeek-R1: Incentivizing Reasoning Capability
+in LLMs via Reinforcement Learning}.
+\url{https://arxiv.org/abs/2501.12948}.
+
+\bibitem[\citeproctext]{ref-efron1993bootstrap}
+Efron, Bradley, and Robert J. Tibshirani. 1993. \emph{An Introduction to
+the Bootstrap}. Vol. 57. Monographs on Statistics and Applied
+Probability. Chapman \& Hall.
+
+\bibitem[\citeproctext]{ref-gu2024minillm}
+Gu, Yuxian, Li Dong, Furu Wei, and Minlie Huang. 2024. {``MiniLLM:
+Knowledge Distillation of Large Language Models.''} \emph{International
+Conference on Learning Representations (ICLR)}.
+\url{https://arxiv.org/abs/2306.08543}.
+
+\bibitem[\citeproctext]{ref-hinton2015distilling}
+Hinton, Geoffrey, Oriol Vinyals, and Jeff Dean. 2015. \emph{Distilling
+the Knowledge in a Neural Network}.
+\url{https://arxiv.org/abs/1503.02531}.
+
+\bibitem[\citeproctext]{ref-kim2016sequence}
+Kim, Yoon, and Alexander M. Rush. 2016. {``Sequence-Level Knowledge
+Distillation.''} \emph{Proceedings of the 2016 Conference on Empirical
+Methods in Natural Language Processing (EMNLP)}.
+\url{https://arxiv.org/abs/1606.07947}.
+
+\bibitem[\citeproctext]{ref-li2026rethinking}
+Li, Yaxuan, Yuxin Zuo, Bingxiang He, et al. 2026. \emph{Rethinking
+on-Policy Distillation of Large Language Models: Phenomenology,
+Mechanism, and Recipe}. \url{https://arxiv.org/abs/2604.13016}.
+
+\bibitem[\citeproctext]{ref-miller2024errorbars}
+Miller, Evan. 2024. \emph{Adding Error Bars to Evals: A Statistical
+Approach to Language Model Evaluations}.
+\url{https://arxiv.org/abs/2411.00640}.
+
+\bibitem[\citeproctext]{ref-qwen2025qwen3}
+Qwen Team. 2025. \emph{Qwen3 Technical Report}.
+\url{https://arxiv.org/abs/2505.09388}.
+
+\bibitem[\citeproctext]{ref-ross2011reduction}
+Ross, Stéphane, Geoffrey J. Gordon, and J. Andrew Bagnell. 2011. {``A
+Reduction of Imitation Learning and Structured Prediction to No-Regret
+Online Learning.''} \emph{Proceedings of the Fourteenth International
+Conference on Artificial Intelligence and Statistics (AISTATS)} 15:
+627--35. \url{https://proceedings.mlr.press/v15/ross11a.html}.
+
+\bibitem[\citeproctext]{ref-song2026survey}
+Song, Mingyang, and Mao Zheng. 2026. \emph{A Survey of on-Policy
+Distillation for Large Language Models}.
+\url{https://arxiv.org/abs/2604.00626}.
+
+\bibitem[\citeproctext]{ref-stanton2021does}
+Stanton, Samuel, Pavel Izmailov, Polina Kirichenko, Alexander A. Alemi,
+and Andrew Gordon Wilson. 2021. {``Does Knowledge Distillation Really
+Work?''} \emph{Advances in Neural Information Processing Systems} 34.
+\url{https://arxiv.org/abs/2106.05945}.
+
+\bibitem[\citeproctext]{ref-wilson1927probable}
+Wilson, Edwin B. 1927. {``Probable Inference, the Law of Succession, and
+Statistical Inference.''} \emph{Journal of the American Statistical
+Association} 22 (158): 209--12. \url{https://doi.org/10.2307/2276774}.
+
+\bibitem[\citeproctext]{ref-wu2025contamination}
+{Wu, Mingqi, Zhihao Zhang, Qiaole Dong, et al.} 2025. \emph{Reasoning or
+Memorization? Unreliable Results of Reinforcement Learning Due to Data
+Contamination}. \url{https://arxiv.org/abs/2507.10532}.
+
+\bibitem[\citeproctext]{ref-xu2024survey}
+Xu, Xiaohan, Ming Li, Chongyang Tao, et al. 2024. \emph{A Survey on
+Knowledge Distillation of Large Language Models}.
+\url{https://arxiv.org/abs/2402.13116}.
+
+\bibitem[\citeproctext]{ref-zhu2024compression}
+Zhu, Xunyu, Jian Li, Yong Liu, Can Ma, and Weiping Wang. 2024. \emph{A
+Survey on Model Compression for Large Language Models}.
+\url{https://arxiv.org/abs/2308.07633}.
+
+\end{CSLReferences}
+
+
+
+
+\end{document}
