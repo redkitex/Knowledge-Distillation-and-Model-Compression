@@ -1,8 +1,13 @@
 ---
 title: "Whose text should a small model practise on? Distilling Qwen3-4B into Qwen3-0.6B on GSM8K"
-subtitle: "AAI2 Practical Project B3: Knowledge Distillation and Model Compression"
+subtitle: "Topic B3: Knowledge Distillation and Model Compression"
 author:
-  - TODO names of all six members
+  - Emre Kizilirmak
+  - Armaan Mankotia
+  - Anna Phillips
+  - Andoni Ortiz de Zarate
+  - Iker Fuente
+  - Dilshan Karawethanthrige
 date: last-modified
 bibliography: references.bib
 number-sections: true
