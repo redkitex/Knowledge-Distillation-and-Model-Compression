@@ -44,11 +44,26 @@ Recipes for small reasoning models differ in the text the student learns from, e
 
 <!-- Writers: T2 (soft targets, temperature, hard vs soft labels), T1 (KL directions, exposure bias) · about 0.75 pages -->
 
-*TODO (T2).*
+**Soft targets and temperature.** Instead of passing on knowledge through hard labels @hinton2015distilling use the class probabilities of the teacher, known as *soft targets*. They show that soft targets carry more information per example and act as regularisers. Relative probabilites of incorrect answers or dark knowledge [@furlanello2018born], is useful in showing how the teacher generalises and what predictions it considers close. In a confident model, these probabilities will be too small to have a significant influence on the loss, so a temperature $T$ is used in the softmax to soften the distributions:
+$$
+p_v = \frac{\exp(z_v/T)}{\sum_i \exp(z_i/T)}
+$$
+
+In LLM distillation, the soft targets are the next token probability distribution of the teacher, over the whole vocabulary ($v \in V$).
+
+**Kullback-Leibler (KL) divergence.** KL divergence is used to measure how two probability distributions differ from each other which is used to calculate loss.
+$$
+\mathrm{KL}(p \,\|\, q) = \sum_{v \in \mathcal{V}} p_v \log \frac{p_v}{q_v}
+$$
+
+KL divergence is used to compare the distributions of the teacher, $p_T$ and student $p_S$. It is asymmetric with two directions: *Forward KL*, $\mathrm{KL}(p_T\,\|\,p_S)$, and *Reverse KL*, $\mathrm{KL}(p_S\,\|\,p_T)$. Forward KL is weighted by the teacher's probabilities and pushes the student to put probability on all tokens the teacher finds likely. Reverse KL is weighted by the student's probabilities and makes the student concentrate on the teacher's most likely tokens. @gu2024minillm has seen that using Reverse KL often makes the student produce cleaner text. However, neither is better on every task [@agarwal2024gkd]. Forward KL is also the only direction that contains ordinary fine-tuning as a special case: against a one-hot target it reduces to the cross-entropy on the reference token, so `human` and `ref_hardlabel` differ only in soft versus hard targets.
+
+In order to calculate loss the KL divergence over all M positions in the response is averaged. 
+$$
+\mathcal{C} = \frac{1}{|M|} \sum_{t \in M} \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
+$$
 
 **Exposure bias and on-policy training.** A language model is trained with the true previous tokens as input, but at test time it must continue from its own tokens. An early mistake is then fed back as input and can lead the model into states it never saw during training, so errors can grow along the answer [@bengio2015scheduled]. Imitation learning makes this precise. A policy that errs with probability $\epsilon$ on the expert's states can accumulate a cost of order $H^2\epsilon$ over a horizon of $H$ steps, while training on the states the learner itself visits, labelled by the expert, reduces this to order $H\epsilon$ when the expert can recover from the learner's mistakes [@ross2011reduction]. Generalized knowledge distillation carries this idea over to language models: the student writes its own answer, and the teacher's next-token distribution is the target at every position of it [@agarwal2024gkd]. In this view, supervised and on-policy distillation are one objective with two independent choices, the source of the text and the divergence. The theory does not guarantee a gain in practice: the teacher must still give useful guidance after a student mistake, and a same-family teacher may have little new to offer [@song2026survey; @li2026rethinking].
-
-**KL directions.** The divergence can be taken in two directions. Forward KL, $\mathrm{KL}(p_T\,\|\,p_S)$, weights every token by the teacher's probability and pushes the student to cover all tokens the teacher finds likely. Reverse KL, $\mathrm{KL}(p_S\,\|\,p_T)$, weights by the student's probability and makes it concentrate on the teacher's most likely tokens, which gives less diverse but often cleaner text [@agarwal2024gkd; @gu2024minillm]. Neither is better on every task [@agarwal2024gkd]. We fix forward KL in all soft-target arms and change only the text. Forward KL is also the only direction that contains ordinary fine-tuning as a special case: against a one-hot target it reduces to the cross-entropy on the reference token, so `human` and `ref_hardlabel` differ only in soft versus hard targets.
 
 # Experimental design
 
