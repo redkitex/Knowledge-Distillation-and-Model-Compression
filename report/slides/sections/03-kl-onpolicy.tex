@@ -1,14 +1,17 @@
 % =====================================================================
-% 03-kl-onpolicy.tex -- KL directions, on-policy training, exposure bias.
-% T1, 6 min. Sources: src/kd/losses.py docstrings, Gu et al. 2024 (MiniLLM),
-% Agarwal et al. 2024 (GKD), Bengio et al. 2015, Song & Zheng 2026 summary
-% in notes/emre-notes-on-sources.txt.
-% Theory note: notes/theory/t1-kl-directions-exposure-bias.md
-% The forward/reverse KL slide is now T2's version in 02-kd-basics.tex
-% (team presentation); this section's earlier KL frame is in 10-backup.tex.
+% 03-kl-onpolicy.tex -- on- vs off-policy training, exposure bias.
+% T1, 6 min. Theory note: notes/theory/t1-kl-directions-exposure-bias.md
+% Every claim below is checked against the PDF of its source; page and
+% section are listed in the theory note.
+%   Bengio et al. 2015, sec. 1          -> frame 1, first bullet
+%   Agarwal et al. 2024, sec. 3.1, 4.3  -> frame 1 second bullet, frame 2
+%   Ross et al. 2011, sec. 1-3          -> frame 2, first bullet
+%   Song & Zheng 2026, v5, sec. 2.2     -> frame 2, third bullet
+% The forward/reverse KL slide is T2's, in 02-kd-basics.tex; the earlier
+% KL frame of this section is in 10-backup.tex and now belongs to T2.
 % =====================================================================
 \renewcommand{\sectioninfo}{Presenter: T1 \quad $\cdot$ \quad 6 minutes}
-\section{KL directions and on-policy training}
+\section{On- vs off-policy training}
 
 % ------------------------------------------------------------------
 \begin{frame}{Exposure bias: practising on someone else's text\hfill\est\ \who{T1}}
@@ -19,11 +22,11 @@
       bad/.style={tok,fill=kdred!12,draw=kdred},
       own/.style={tok,fill=kdteal!12,draw=kdteal}]
     % row 1: off-policy training
-    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries] at (-0.1,0) {Off-policy training\\(human or teacher text)};
+    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries] at (-0.1,0) {Off-policy training\\{\mdseries human or teacher text}};
     \foreach \i/\w in {0/Natalia,1/sold,2/$48\div2$,3/=,4/24,5/clips,6/in,7/May}
       \node[good] at (\i*1.05+0.55,0) {\w};
     % row 2: test time, the student's own prefix
-    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries,visible on=<2->] at (-0.1,-0.95) {At test time\\(its own text)};
+    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries,visible on=<2->] at (-0.1,-0.95) {At test time\\{\mdseries its own text}};
     \foreach \i/\w in {0/Natalia,1/sold,2/$48\div2$,3/=}
       \node[good,visible on=<2->] at (\i*1.05+0.55,-0.95) {\w};
     \node[bad,visible on=<2->] at (4*1.05+0.55,-0.95) {42};
@@ -31,7 +34,7 @@
       \node[bad,visible on=<3->] at (\i*1.05+0.55,-0.95) {\w};
     \node[text=kdred,font=\tiny,align=left,visible on=<3->,anchor=west] at (8.5,-0.95) {an unseen state:\\errors compound};
     % row 3: on-policy training
-    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries,visible on=<4->] at (-0.1,-2.05) {On-policy training\\(teacher scores own text)};
+    \node[anchor=east,align=right,text=kdnavy,font=\scriptsize\bfseries,visible on=<4->] at (-0.1,-2.05) {On-policy training\\{\mdseries teacher scores its own text}};
     \foreach \i/\w in {0/Natalia,1/sold,2/$48\div2$,3/=,4/42,5/clips}
       \node[own,visible on=<4->] (o\i) at (\i*1.05+0.55,-2.05) {\w};
     \foreach \i in {0,...,5}
@@ -50,38 +53,37 @@
 % ------------------------------------------------------------------
 \begin{frame}{Why on-policy should help, and what it costs\hfill\est\ \who{T1}}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.52\textwidth}
       \begin{block}{The argument}
         \footnotesize
         \begin{itemize}
-          \item Imitation learning: off-policy error can grow with the
-                \emph{square} of the sequence length, on-policy only
-                linearly (DAgger, Ross et al., 2011).
-          \item GKD unifies the methods: choose \emph{whose} text is
-                sampled and \emph{which} divergence is used
-                \src{Agarwal et al., 2024}.
-          \item Survey advice: off-policy is enough for style and
-                knowledge; on-policy pays off for reasoning
-                \src{Song and Zheng, 2026}.
+          \item<1-> \textbf{Theory.} Trained on expert states only, a
+                learner's error can grow with the \emph{square} of the
+                sequence length. Trained on its own states, labelled by
+                the expert, it grows only linearly \src{Ross et al., 2011}.
+          \item<2-> \textbf{Method.} GKD has two knobs: \emph{whose} text
+                is used and \emph{which} divergence. We keep forward KL
+                and turn only the text knob. On GSM8K, student text beat
+                fixed text in GKD's own tests \src{Agarwal et al., 2024}.
+          \item<3-> \textbf{Condition.} It only helps if the teacher can
+                still guide after a student mistake, and the student can
+                learn from that guidance \src{Song and Zheng, 2026}.
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.44\textwidth}
+      \begin{uncoverenv}<4->
       \begin{block}{The cost, in our own runs \ours}
         \footnotesize
-        Training time per run, seed 2 / seed 3, on Kaggle T4 x2:
+        Training time per run on Kaggle T4 $\times$ 2, seeds 1 / 2 / 3:
         \begin{itemize}
-          \item \arm{onpolicy}: 3.34 / 3.01 GPU-hours
-          \item the other arms: 0.21 to 0.36 GPU-hours
+          \item \arm{onpolicy}: 3.00 / 3.34 / 3.01 hours
+          \item the other arms: 0.20 to 0.36 hours
         \end{itemize}
         About 10$\times$ more, because the student writes 4 new answers
-        at every step (about 85 to 90\% of the step time).
+        at every step: 87 to 90\% of the step time.
       \end{block}
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \vspace{0.15cm}
-  \begin{todobox}{T1's own explanation (theory note is still empty)}
-    Fill \repofile{notes/theory/t1-kl-directions-exposure-bias.md}; check the
-    DAgger and survey claims against the papers before presenting.
-  \end{todobox}
 \end{frame}
