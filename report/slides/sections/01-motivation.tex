@@ -1,14 +1,13 @@
 % =====================================================================
-% 01-motivation.tex -- Motivation and research question.  T3, 6 min
+% 01-motivation.tex -- Motivation and research question.  AM, 6 min
 % Sources: notes/emre-notes-on-sources.txt, Sources/README.md,
 %          report/references.bib (keys: deepseek2025r1, qwen2025qwen3,
 %          lu2025onpolicy, hinton2015distilling)
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenter: T3 \quad $\cdot$ \quad 6 minutes}
 \section{Motivation and research question}
 
 % ------------------------------------------------------------------
-\begin{frame}{Small models learn to reason from big ones\hfill\est\ \who{T3}}
+\begin{frame}{Small models learn to reason from big ones\hfill \who{AM}}
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
       \small
@@ -67,13 +66,13 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Two things change at once in these recipes\hfill\est\ \who{T3}}
+\begin{frame}{Two things change at once in these recipes\hfill \who{AM}}
   \begin{columns}[c]
     \begin{column}{0.59\textwidth}
       \centering
       \begin{tikzpicture}[font=\scriptsize,
           cell/.style={draw=kdgray,minimum width=2.5cm,minimum height=1.15cm,align=center}]
-        \node[cell,fill=kdlight] (a) at (0,0) {DeepSeek-R1\\(teacher text, text only)};
+        \node[cell,fill=kdlight] (a) at (0,0) {DeepSeek-R1\\(teacher text,\\text only)};
         \node[cell,fill=white] (b) at (2.5,0) {our \textbf{teacher} arm};
         \node[cell,fill=white,text=kdgray] (c) at (0,-1.15) {(not studied)};
         \node[cell,fill=kdteal!12] (d) at (2.5,-1.15) {Qwen3 stage 2\\our \textbf{onpolicy} arm};
@@ -115,7 +114,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Our research question\hfill\who{T3}}
+\begin{frame}{Our research question\hfill\who{AM}}
   \begin{keybox}
     At an equal number of student updates, does the \textbf{source of the
     training text} (human-written, teacher-written, or the student's own)

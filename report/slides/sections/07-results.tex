@@ -1,16 +1,15 @@
 % =====================================================================
-% 07-results.tex -- Results.  E1 6 min (accuracy, seeds, differences),
-% E3 4 min (cost, length, size and speed)
+% 07-results.tex -- Results.  AOZ 6 min (accuracy, seeds, differences),
+% DK 4 min (cost, length, size and speed)
 %
-% Numbers: python -m kd.stats --tables results/tables (src/kd/stats.py, E1)
-% and scripts/40_make_figures.py (E3) on results/runs/: all three seeds,
-% ref_student0 and ref_teacher. All E1 and E3 frames updated.
+% Numbers: python -m kd.stats --tables results/tables (src/kd/stats.py, AOZ)
+% and scripts/40_make_figures.py (DK) on results/runs/: all three seeds,
+% ref_student0 and ref_teacher. All AOZ and DK frames updated.
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenters: E1 (main results, part 8), E3 (4 min, part 9)}
 \section{Results}
 
-% ------------------------------------------------------------- E1
-\begin{frame}{On-policy text is the best source on average\hfill\ours\ \who{E1}}
+% ------------------------------------------------------------- AOZ
+\begin{frame}{On-policy text is the best source on average\hfill\ours\ \who{AOZ}}
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \centering
@@ -65,7 +64,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Every arm and seed, with intervals\hfill\ours\ \who{E1}}
+\begin{frame}{Every arm and seed, with intervals\hfill\ours\ \who{AOZ}}
   \centering\footnotesize
   \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{@{}l c c c c@{}}
@@ -90,7 +89,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Which differences are real? Paired comparisons\hfill\ours\ \who{E1}}
+\begin{frame}{Which differences are real? Paired comparisons\hfill\ours\ \who{AOZ}}
   \centering
   \begin{tikzpicture}
     \begin{axis}[kdaxis,width=12.2cm,height=6.1cm,
@@ -148,7 +147,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{One seed alone could tell a different story\hfill\ours\ \who{E1}}
+\begin{frame}{One seed alone could tell a different story\hfill\ours\ \who{AOZ}}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
       \centering
@@ -194,7 +193,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Soft targets beat hard labels by 16 points\hfill\ours\ \who{E1}}
+\begin{frame}{Soft targets beat hard labels by 16 points\hfill\ours\ \who{AOZ}}
   \begin{columns}[T]
     \begin{column}{0.45\textwidth}
       \centering
@@ -239,7 +238,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Still far from the teacher\hfill\ours\ \who{E1}}
+\begin{frame}{Still far from the teacher\hfill\ours\ \who{AOZ}}
   \centering
   \begin{tikzpicture}[x=0.19cm,y=1cm]
     % mean accuracy over three seeds, from 38 to 94 %
@@ -278,8 +277,8 @@
   \end{itemize}
 \end{frame}
 
-% ------------------------------------------------------------- E3
-\begin{frame}{What each arm cost\hfill\ours\ \who{E3}}
+% ------------------------------------------------------------- DK
+\begin{frame}{What each arm cost\hfill\ours\ \who{DK}}
   \begin{columns}[c]
     \begin{column}{0.58\textwidth}
       \centering
@@ -322,7 +321,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Answers got longer, and more were cut off\hfill\ours\ \who{E3}}
+\begin{frame}{Answers got longer, and more were cut off\hfill\ours\ \who{DK}}
   \centering\scriptsize
   \renewcommand{\arraystretch}{1.22}
   \begin{tabular}{@{}l rrr rrr rrr@{}}
@@ -353,7 +352,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Is the gain just answer length?\hfill\ours\ \who{E3}}
+\begin{frame}{Is the gain just answer length?\hfill\ours\ \who{DK}}
   \begin{columns}[c]
     \begin{column}{0.58\textwidth}
       \centering
@@ -394,7 +393,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Size, speed and fidelity\hfill\ours\ \who{E3}}
+\begin{frame}{Size, speed and fidelity\hfill\ours\ \who{DK}}
   \begin{columns}[T]
     \begin{column}{0.51\textwidth}
       \begin{block}{Accuracy vs size and speed (B3 theme)}

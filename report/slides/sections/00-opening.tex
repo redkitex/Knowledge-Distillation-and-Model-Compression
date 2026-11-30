@@ -1,5 +1,5 @@
 % =====================================================================
-% 00-opening.tex -- title, draft status, roadmap.  Owner: T3
+% 00-opening.tex -- title, draft status, roadmap.  Owner: AM
 % =====================================================================
 
 % ---------------------------------------------------------------- title
@@ -49,66 +49,4 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-\end{frame}
-
-% ------------------------------------------------- draft status (delete)
-\begin{frame}{Draft status: delete this slide before the talk\hfill\who{T3}}
-  \footnotesize
-  Updated on Nov 28 from \repofile{main} (results as of commit bd98f73).
-  Every number comes from \repofile{results/} via \repofile{src/kd/stats.py}.
-  \vspace{0.15cm}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Done and used in this deck}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item All 12 main runs: four arms $\times$ seeds 1, 2, 3
-          \item Both references on all 1,319 test questions:
-                teacher 90.3\%, untrained student 62.0\%
-          \item Fairness check: all three seeds pass
-          \item Statistics tables, figures and size/speed table
-                (\repofile{kd.stats}, \repofile{40\_make\_figures.py})
-          \item Headroom test, pilots and the learning-rate sweep
-        \end{itemize}
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Still open: marked with orange boxes}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Theory notes of T1 and E2; parts 3 and 7 drafted from
-                our source notes, owners to check
-          \item T2's examples on the ``Two ideas we build on'' slide
-          \item Dress rehearsal: check the 60-minute timing
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------ roadmap
-\begin{frame}{Roadmap: one lecture, six speakers\hfill\who{T3}}
-  \centering\footnotesize
-  \renewcommand{\arraystretch}{1.08}
-  \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{9.6cm} l r@{}}
-    \toprule
-    \# & Part & Presenter & Minutes \\
-    \midrule
-    1  & Why distil language models, DeepSeek-R1 and Qwen3, our question & T3 & 6 \\
-    2  & Distillation basics: soft targets and temperature, KL & T2 & 7 \\
-    3  & On- vs off-policy training, exposure bias & T1 & 6 \\
-    4  & Setup: models, data, seeds, compute, the headroom test & T3 & 4 \\
-    5  & The four arms and how their text is built & T2 & 3 \\
-    6  & Training loop and how we kept the arms fair (equal updates) & T1 & 4 \\
-    7  & Literature map: what's established, what's open, what it predicts for
-         our arms, then how answers are graded & E2 & 10 \\
-    8  & How we measure, then main results: accuracy per arm, all seeds & E1 & 8 \\
-    9  & Secondary results: answer length, agreement with the teacher, size and speed & E3 & 4 \\
-    10 & Interpretation & E1 & 2 \\
-    11 & Limitations and alternative explanations, conclusion and how to reproduce & E3 & 6 \\
-    \midrule
-       & \textbf{Total} & & \textbf{60} \\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.15cm}
-  {\scriptsize\color{kdgray} Labels on the slides:\ \est\ from the literature \quad \ours\ from our own runs}
 \end{frame}

@@ -1,16 +1,15 @@
 % =====================================================================
 % 05-design.tex -- Experiment design and pipeline.
-% T3 4 min (pipeline, setup, settings, headroom), T2 2 min (arms, text),
-% T1 4 min (fairness, on-policy step, loss).
+% AM 4 min (pipeline, setup, settings, headroom), AP 2 min (arms, text),
+% EK 4 min (fairness, on-policy step, loss).
 % Sources: configs/default.yaml, src/kd/{data,train,losses}.py,
 %          data/teacher_sequences.meta.json, results/runs/pilot_onpolicy_*,
 %          notebooks/archive/headroom-test.ipynb
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenters: T3 (4 min), T2 (3 min), T1 (4 min)}
 \section{Experiment design and pipeline}
 
-% ------------------------------------------------------------- T3
-\begin{frame}{The whole pipeline, from question to slide\hfill\who{T3}}
+% ------------------------------------------------------------- AM
+\begin{frame}{The whole pipeline, from question to slide\hfill\who{AM}}
   \centering
   \begin{tikzpicture}[node distance=0.46cm,stage/.append style={text width=1.6cm}]
     \node[stage] (s1) {\textbf{GSM8K}\\7,473 train\\1,319 test};
@@ -27,12 +26,12 @@
     \draw[flow,visible on=<6->] (s5) -- (s6);
     % owners
     \tikzset{owner/.style={font=\tiny\bfseries,text=kdgray}}
-    \node[owner,above=0.04cm of s1] {T2};
-    \node[owner,above=0.04cm of s2,visible on=<2->] {T2};
-    \node[owner,above=0.04cm of s3,visible on=<3->] {T1 + T3};
-    \node[owner,above=0.04cm of s4,visible on=<4->] {E2};
-    \node[owner,above=0.04cm of s5,visible on=<5->] {E1};
-    \node[owner,above=0.04cm of s6,visible on=<6->] {E3};
+    \node[owner,above=0.04cm of s1] {AP};
+    \node[owner,above=0.04cm of s2,visible on=<2->] {AP};
+    \node[owner,above=0.04cm of s3,visible on=<3->] {EK + AM};
+    \node[owner,above=0.04cm of s4,visible on=<4->] {IK};
+    \node[owner,above=0.04cm of s5,visible on=<5->] {AOZ};
+    \node[owner,above=0.04cm of s6,visible on=<6->] {DK};
     % files
     \node[filelabel,below=0.06cm of s1] {src/kd/data.py};
     \node[filelabel,below=0.06cm of s2,visible on=<2->] {10\_cache\_teacher\\\_sequences.py};
@@ -57,7 +56,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Models, data and compute\hfill\who{T3}}
+\begin{frame}{Models, data and compute\hfill\who{AM}}
   \begin{columns}[T]
     \begin{column}{0.6\textwidth}
       \footnotesize
@@ -75,7 +74,7 @@
                   $5\cdot10^{-6}$, gradient clip 1.0 \\
         Seeds & 1, 2, 3: change the question order and the sampling \\
         Hardware & Kaggle, 2 $\times$ T4 (16 GB each), one free account per member \\
-        Runs & 12 runs on three accounts (seed 1: T1, 2: T2, 3: T3) via
+        Runs & 12 runs on three accounts (seed 1: EK, 2: AP, 3: AM) via
                \texttt{kaggle\_run.ipynb}; each logs commit, config hash, GPU-hours \\
         \bottomrule
       \end{tabular}
@@ -96,7 +95,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}[fragile]{Settings we locked, and why\hfill\ours\ \who{T3}}
+\begin{frame}[fragile]{Settings we locked, and why\hfill\ours\ \who{AM}}
   \begin{columns}[T]
     \begin{column}{0.53\textwidth}
 \begin{lstlisting}[style=kdplain]
@@ -142,7 +141,7 @@ generation:
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Is there anything to distil? The headroom test\hfill\ours\ \who{T3}}
+\begin{frame}{Is there anything to distil? The headroom test\hfill\ours\ \who{AM}}
   \begin{columns}[c]
     \begin{column}{0.45\textwidth}
       \centering
@@ -192,10 +191,10 @@ generation:
   \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------- T2
-% From T2's version of the team presentation; the earlier "Four arms, one
+% ------------------------------------------------------------- AP
+% From AP's version of the team presentation; the earlier "Four arms, one
 % difference" frame (with the two reference rows) is in 10-backup.tex.
-\begin{frame}{Our 4 arms of the experiment\hfill\who{T2}}
+\begin{frame}{Our 4 arms of the experiment\hfill\who{AP}}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm,
       cell/.style={draw=kdgray!60,anchor=north west,inner sep=3pt,align=flush left,
@@ -238,7 +237,7 @@ generation:
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}[fragile]{Data preparation: cleaning and caching\hfill\who{T2}}
+\begin{frame}[fragile]{Data preparation: cleaning and caching\hfill\who{AP}}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \footnotesize\textbf{GSM8K human-written solutions}\\
@@ -284,10 +283,10 @@ The final answer is 72.
   \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------- T1
-% T1, 4 min. Order: one step, then the loss, then fairness, so the
+% ------------------------------------------------------------- EK
+% EK, 4 min. Order: one step, then the loss, then fairness, so the
 % talk goes from what happens to how we kept it fair.
-\begin{frame}{One on-policy training step\hfill\who{T1}}
+\begin{frame}{One on-policy training step\hfill\who{EK}}
   \centering
   \begin{tikzpicture}[node distance=0.62cm,
       box/.style={draw=kdblue,fill=kdpale,rounded corners=3pt,align=left,
@@ -315,7 +314,7 @@ The final answer is 72.
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}[fragile]{The loss in code\hfill\who{T1}}
+\begin{frame}[fragile]{The loss in code\hfill\who{EK}}
 \begin{lstlisting}
 def forward_kl(student_logits, teacher_logits, temperature=1.0):
     """KL(teacher || student) per token: the classic distillation target."""
@@ -349,7 +348,7 @@ return per_token.sum() / normalizer   # average over every answer token of the s
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}[fragile]{Equal updates: keeping the arms fair\hfill\who{T1}}
+\begin{frame}[fragile]{Equal updates: keeping the arms fair\hfill\who{EK}}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
 \begin{lstlisting}
