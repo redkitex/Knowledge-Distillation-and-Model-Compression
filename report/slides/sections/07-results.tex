@@ -9,7 +9,7 @@
 \section{Results}
 
 % ------------------------------------------------------------- AdZ
-\begin{frame}{On-policy text is the best source on average\hfill\ours\ \who{AdZ}}
+\begin{frame}{On-policy text is the best source on average\hfill \who{AdZ}}
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \centering
@@ -64,7 +64,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Every arm and seed, with intervals\hfill\ours\ \who{AdZ}}
+\begin{frame}{Every arm and seed, with intervals\hfill \who{AdZ}}
   \centering\footnotesize
   \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{@{}l c c c c@{}}
@@ -89,7 +89,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Which differences are real? Paired comparisons\hfill\ours\ \who{AdZ}}
+\begin{frame}{Which differences are real? Paired comparisons\hfill \who{AdZ}}
   \centering
   \begin{tikzpicture}
     \begin{axis}[kdaxis,width=12.2cm,height=6.1cm,
@@ -147,7 +147,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{One seed alone could tell a different story\hfill\ours\ \who{AdZ}}
+\begin{frame}{One seed alone could tell a different story\hfill \who{AdZ}}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
       \centering
@@ -193,7 +193,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Soft targets beat hard labels by 16 points\hfill\ours\ \who{AdZ}}
+\begin{frame}{Soft targets beat hard labels by 16 points\hfill \who{AdZ}}
   \begin{columns}[T]
     \begin{column}{0.45\textwidth}
       \centering
@@ -238,7 +238,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Still far from the teacher\hfill\ours\ \who{AdZ}}
+\begin{frame}{Still far from the teacher\hfill \who{AdZ}}
   \centering
   \begin{tikzpicture}[x=0.19cm,y=1cm]
     % mean accuracy over three seeds, from 38 to 94 %
@@ -278,7 +278,7 @@
 \end{frame}
 
 % ------------------------------------------------------------- DK
-\begin{frame}{What each arm cost\hfill\ours\ \who{DK}}
+\begin{frame}{What each arm cost\hfill \who{DK}}
   \begin{columns}[c]
     \begin{column}{0.58\textwidth}
       \centering
@@ -321,7 +321,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Answers got longer, and more were cut off\hfill\ours\ \who{DK}}
+\begin{frame}{Answers got longer, and more were cut off\hfill \who{DK}}
   \centering\scriptsize
   \renewcommand{\arraystretch}{1.22}
   \begin{tabular}{@{}l rrr rrr rrr@{}}
@@ -352,29 +352,11 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Is the gain just answer length?\hfill\ours\ \who{DK}}
+\begin{frame}{Is the gain just answer length?\hfill \who{DK}}
   \begin{columns}[c]
     \begin{column}{0.58\textwidth}
       \centering
-      \begin{tikzpicture}
-        \begin{axis}[kdaxis,width=7.9cm,height=5.4cm,
-            ymin=0,ymax=105,
-            symbolic x coords={a,b,c,d,e},xtick=data,
-            xticklabels={0--128,128--256,256--384,384--512,cut off},
-            xlabel={length of the answer (tokens), seed 3},
-            ylabel={accuracy (\%)},
-            ymajorgrids,legend style={at={(0.02,0.03)},anchor=south west},legend cell align=left]
-          \addplot[kdblue,very thick,mark=*] coordinates
-            {(a,92.9) (b,89.1) (c,71.5) (d,49.7) (e,5.3)};
-          \addplot[kdteal,thick,mark=square*] coordinates
-            {(a,84.0) (b,78.7) (c,59.5) (d,36.2) (e,8.2)};
-          \addplot[kdgray,thick,mark=triangle*] coordinates
-            {(a,100.0) (b,78.2) (c,55.4) (d,36.8) (e,5.6)};
-          \addplot[kdorange,thick,dashed,mark=diamond*] coordinates
-            {(a,71.5) (b,70.6) (c,52.3) (d,22.7) (e,0.0)};
-          \legend{on-policy, teacher text, human text, untrained}
-        \end{axis}
-      \end{tikzpicture}
+      \includegraphics[width=1.1\linewidth]{figures/answer_length_vs_accuracy.png}
     \end{column}
     \begin{column}{0.39\textwidth}
       \small
@@ -393,7 +375,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Size, speed and fidelity\hfill\ours\ \who{DK}}
+\begin{frame}{Size, speed and fidelity\hfill \who{DK}}
   \begin{columns}[T]
     \begin{column}{0.51\textwidth}
       \begin{block}{Accuracy vs size and speed (B3 theme)}

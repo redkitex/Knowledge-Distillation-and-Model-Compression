@@ -7,7 +7,7 @@
 \section{Interpretation and limitations}
 
 % ------------------------------------------------------------- AdZ
-\begin{frame}{What the results show\hfill\ours\ \who{AdZ}}
+\begin{frame}{What the results show\hfill \who{AdZ}}
   \small
   \begin{enumerate}
     \item<1-> \textbf{Learning on its own text helped; copying fixed text did not.}
@@ -37,13 +37,13 @@
 \begin{frame}{Why are the gains small?\hfill\who{AdZ}}
   \small
   \begin{enumerate}
-    \item<1-> \textbf{The student was already distilled.} \est\ Qwen3-0.6B was made by
+    \item<1-> \textbf{The student was already distilled.}  Qwen3-0.6B was made by
           distilling larger Qwen3 models, first off-policy, then on-policy
           \src{Qwen Team, 2025}. Copying fixed text from the same family leaves
           little to learn; only training on its own mistakes still found something.
-    \item<2-> \textbf{Short training.} \ours\ 2,000 questions and 500 updates per arm, on
+    \item<2-> \textbf{Short training.}  2,000 questions and 500 updates per arm, on
           free Kaggle GPUs: far from the scale of the industrial recipes.
-    \item<3-> \textbf{Human text has a different style.} \ours\ GSM8K solutions are short
+    \item<3-> \textbf{Human text has a different style.}  GSM8K solutions are short
           and terse. Even with the teacher's soft targets, training on them lowered
           accuracy in two seeds out of three.
   \end{enumerate}
