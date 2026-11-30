@@ -1,8 +1,13 @@
 ---
 title: "Whose text should a small model practise on? Distilling Qwen3-4B into Qwen3-0.6B on GSM8K"
-subtitle: "AAI2 Practical Project B3: Knowledge Distillation and Model Compression"
+subtitle: "Topic B3: Knowledge Distillation and Model Compression"
 author:
-  - TODO names of all six members
+  - Emre Kizilirmak
+  - Armaan Mankotia
+  - Anna Phillips
+  - Andoni Ortiz de Zarate
+  - Iker Fuente
+  - Dilshan Karawethanthrige
 date: last-modified
 bibliography: references.bib
 number-sections: true
@@ -35,32 +40,39 @@ How to use this file (E1 assembles it, everyone writes their own section).
 # Problem and motivation
 
 <!-- Writer: T3 · about 0.2 pages (about 150 words) -->
-
-Large language models reason well but are costly to run, so small models are often trained to imitate large ones: knowledge distillation [@hinton2015distilling; @xu2024survey]. Our starting gap is large. On the 1,319 GSM8K test questions [@cobbe2021gsm8k], `Qwen3-4B` scores 90.3% and the 6.7$\times$ smaller `Qwen3-0.6B` 62.0% (@tbl-accuracy).
-
-Current recipes disagree on *what text* the student should learn from. The small DeepSeek-R1 models are fine-tuned on teacher-written answers, text only and *off-policy* [@deepseek2025r1; @kim2016sequence]. The small Qwen3 models add an *on-policy* stage, in which the student writes its own answers and is pulled towards the teacher's next-token distribution on them [@qwen2025qwen3; @agarwal2024gkd]. Because these recipes change both the text and the target, we fix the target and vary only the text: *at an equal number of updates, does training on human, teacher or the student's own text change how much `Qwen3-0.6B` learns from `Qwen3-4B`?* A hard-label arm on the human text measures what the soft targets add.
+Large language models (LLMs) reason well but are expensive to run, so a common way to obtain a cheap model is to train a small *student* to imitate a large *teacher*: knowledge distillation [@hinton2015distilling; @xu2024survey]. Methods for distilling small reasoning models differ in the text the student learns from, either answers written by the teacher (*off-policy*) or answers the student writes itself (*on-policy*), and often in the target it matches as well [@deepseek2025r1; @qwen2025qwen3]. Keeping the target fixed, we investigate if the source of the training text (human-written solutions, teacher-written answers, or the student's own answers) change how much a LLM student learns from a teacher.
 
 # Theoretical background
 
 <!-- Writers: T2 (soft targets, temperature, hard vs soft labels), T1 (KL directions, exposure bias) · about 0.75 pages -->
 
-*TODO (T2).*
+**Soft targets and temperature.** Instead of passing on knowledge through hard labels @hinton2015distilling use the class probabilities of the teacher, known as *soft targets*. They show that soft targets carry more information per example and act as regularisers. Relative probabilites of incorrect answers or dark knowledge [@furlanello2018born], is useful in showing how the teacher generalises and what predictions it considers close. In a confident model, these probabilities will be too small to have a significant influence on the loss, so a temperature $T$ is used in the softmax to soften the distributions:
+$$
+p_v = \frac{\exp(z_v/T)}{\sum_i \exp(z_i/T)}
+$$
+
+In LLM distillation, the soft targets are the next token probability distribution of the teacher, over the whole vocabulary ($v \in V$).
+
+**Kullback-Leibler (KL) divergence.** KL divergence is used to measure how two probability distributions differ from each other which is used to calculate loss.
+$$
+\mathrm{KL}(p \,\|\, q) = \sum_{v \in \mathcal{V}} p_v \log \frac{p_v}{q_v}
+$$
+
+KL divergence is used to compare the distributions of the teacher, $p_T$ and student $p_S$. It is asymmetric with two directions: *Forward KL*, $\mathrm{KL}(p_T\,\|\,p_S)$, and *Reverse KL*, $\mathrm{KL}(p_S\,\|\,p_T)$. Forward KL is weighted by the teacher's probabilities and pushes the student to put probability on all tokens the teacher finds likely. Reverse KL is weighted by the student's probabilities and makes the student concentrate on the teacher's most likely tokens. @gu2024minillm has seen that using Reverse KL often makes the student produce cleaner text. However, neither is better on every task [@agarwal2024gkd]. Forward KL is also the only direction that contains ordinary fine-tuning as a special case: against a one-hot target it reduces to the cross-entropy on the reference token, so `human` and `ref_hardlabel` differ only in soft versus hard targets. In order to calculate loss the KL divergence over all M positions in the response is averaged:
+$$
+\mathcal{C} = \frac{1}{|M|} \sum_{t \in M} \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
+$$
 
 **Exposure bias and on-policy training.** A language model is trained with the true previous tokens as input, but at test time it must continue from its own tokens. An early mistake is then fed back as input and can lead the model into states it never saw during training, so errors can grow along the answer [@bengio2015scheduled]. Imitation learning makes this precise. A policy that errs with probability $\epsilon$ on the expert's states can accumulate a cost of order $H^2\epsilon$ over a horizon of $H$ steps, while training on the states the learner itself visits, labelled by the expert, reduces this to order $H\epsilon$ when the expert can recover from the learner's mistakes [@ross2011reduction]. Generalized knowledge distillation carries this idea over to language models: the student writes its own answer, and the teacher's next-token distribution is the target at every position of it [@agarwal2024gkd]. In this view, supervised and on-policy distillation are one objective with two independent choices, the source of the text and the divergence. The theory does not guarantee a gain in practice: the teacher must still give useful guidance after a student mistake, and a same-family teacher may have little new to offer [@song2026survey; @li2026rethinking].
-
-**KL directions.** The divergence can be taken in two directions. Forward KL, $\mathrm{KL}(p_T\,\|\,p_S)$, weights every token by the teacher's probability and pushes the student to cover all tokens the teacher finds likely. Reverse KL, $\mathrm{KL}(p_S\,\|\,p_T)$, weights by the student's probability and makes it concentrate on the teacher's most likely tokens, which gives less diverse but often cleaner text [@agarwal2024gkd; @gu2024minillm]. Neither is better on every task [@agarwal2024gkd]. We fix forward KL in all soft-target arms and change only the text. Forward KL is also the only direction that contains ordinary fine-tuning as a special case: against a one-hot target it reduces to the cross-entropy on the reference token, so `human` and `ref_hardlabel` differ only in soft versus hard targets.
-
-# Relevant literature
-
-<!-- Writer: E2 · about 0.5 pages. Group papers by the question they answer, not one paragraph per paper. -->
-
-*TODO (E2).*
 
 # Experimental design
 
 <!-- Writers: T1 (arms, loss, equal updates, seeds), E2 (evaluation protocol, answer rule) · about 0.6 pages -->
+**Data and models.** We use the GSM8K dataset from @cobbe2021gsm8k. `Qwen3-4B` is the teacher and `Qwen3-0.6B` is the student with $6.7 \times$ fewer parameters. We tested both models on the dataset finding the baseline accuracies of `Qwen3-4B` to be 90.3% and `Qwen3-0.6B` 62.0% (@tbl-accuracy). This confirmed a significant gap of 28.3 points between the models.
 
-**Arms and loss.** The student `Qwen3-0.6B` learns from the frozen teacher `Qwen3-4B`. Both share one tokenizer, so their next-token distributions can be compared position by position. The four arms differ only in the training text or in the target. `human` trains on the cleaned GSM8K solutions, `teacher` on answers the teacher wrote once with greedy decoding, and `onpolicy` on four answers the student samples at every step, at temperature 0.7 with top-p 0.8 and top-k 20. In these three arms the loss is the forward KL from the teacher's to the student's next-token distribution at distillation temperature 1, averaged over all answer tokens of the step, with prompt and padding masked out. `ref_hardlabel` uses the same text as `human` but cross-entropy on the human's token, which isolates what the soft targets add.
+**Temperature.** Set at $T=1$. We expect a language model's next-token distribution to be far from one-hot at many positions already at $T=1$, but we did not test this. We also use a separate sampling temperature of 0.7 for on-policy answers, which changes which tokens are drawn.
+
+**Arms and loss.** Both teacher and student share one tokenizer, so their next-token distributions can be compared position by position. The four arms differ only in the training text. `human` trains on the cleaned GSM8K solutions, `teacher` on the teacher's cached answers, and `onpolicy` on four answers the student samples at every step, at temperature 0.7 with top-p 0.8 and top-k 20. In these three arms the loss is the forward KL $\mathrm{KL}(p_T\,\|\,p_S)$, averaged over all answer tokens of the step. `ref_hardlabel` uses the same text as `human` but cross-entropy on the human's token, which isolates the effect of soft targets.
 
 **Equal updates and seeds.** Every arm makes 500 AdamW updates of four questions each, one pass over a fixed pool of 2,000 training questions, with learning rate $5\cdot10^{-6}$, gradient clipping at 1.0 and at most 512 new tokens. The order of the questions depends only on the seed, through a random generator of its own, and on-policy sampling is re-seeded from seed and step. The hash of every step's question ids is logged: in all three seeds the four arms saw identical hashes at all 500 steps, and no step was skipped, because an out-of-memory error repeats the step instead of dropping it. Seeds 1, 2 and 3 therefore change only the question order and, for `onpolicy`, the sampled answers.
 
@@ -76,11 +88,11 @@ Current recipes disagree on *what text* the student should learn from. The small
 
 {{< include ../results/tables/note_table.md >}}
 
-@tbl-accuracy shows the accuracy of every arm and seed on the 1,319 test questions. Before training, the student answers 62.0% correctly and the teacher 90.3%, a gap of 28.3 points. On-policy distillation is the only arm that improves on the untrained student in all three seeds: it reaches 65.4, 68.3 and 69.1%, and the paired differences of +3.4, +6.3 and +7.1 points all have intervals that exclude zero. Training on teacher-written answers leaves the student where it started (−1.8 to +1.5 points, not significant in any seed). Training on the human solutions lowers accuracy in two seeds (−5.8 and −5.2 points); in the third the difference of −1.9 is not significant. The order of the four arms is the same in all three seeds: on-policy, then teacher text, then human text, then hard labels, although not every step in that order is significant.
+@tbl-accuracy shows the accuracy of every arm and seed on the 1,319 test questions. On-policy distillation is the only arm that improves on the untrained student in all three seeds: it reaches 65.4, 68.3 and 69.1%, and the paired differences of +3.4, +6.3 and +7.1 points all have intervals that exclude zero. Training on teacher-written answers does not have a significant impact. Training on the human solutions generally lowers accuracy.
 
-Compared directly, on-policy text beats teacher text by 5.6 points on average (+1.9, +8.1 and +6.7). The difference is significant in seeds 2 and 3, but not in seed 1, where the interval is [−0.6, +4.4]. The largest effect in the experiment concerns the target rather than the text. On the same human solutions, matching the teacher's full distribution instead of the one-hot label gives +15.6 to +17.3 points, and the hard-label student ends about 20 points below the untrained one. The same arm moves by 2.7 to 3.9 points from one seed to another, more than half the width of a single interval, which is why we report every seed instead of an average alone.
+Compared directly, on-policy text beats teacher text by 5.6 points on average. The difference is significant in seeds 2 and 3, but not in seed 1, where the interval is [−0.6, +4.4]. The largest effect in the experiment concerns the target rather than the text. On the same human solutions, matching the teacher's full distribution instead of the one-hot label gives +15.6 to +17.3 points, and the hard-label student ends about 20 points below the untrained one. The same arm moves by 2.7 to 3.9 points from one seed to another, more than half the width of a single interval, which is why we report every seed instead of an average alone.
 
-The teacher's answers also tell us how far each student moved towards it. On-policy students give the same final number as the teacher on 65.0 to 68.8% of the questions, against 61.0% before training. On the 128 questions the teacher gets wrong, they repeat its wrong answer 17 to 23% of the time, against 11% before training and 13 to 18% for the other soft-target arms.
+The teacher's answers also tell us how far each student moved towards it. On-policy students give the same final number as the teacher on 65.0 to 68.8% of the questions, against 62.0% before training. On the 128 questions the teacher gets wrong, they repeat its wrong answer 17 to 23% of the time, against 11% before training and 13 to 18% for the other soft-target arms.
 
 <!-- E3: answer length, truncation, training cost, size and speed -->
 
@@ -96,17 +108,15 @@ Holding optimizer updates equal (500 steps, 2,000 questions) did not hold comput
 
 <!-- Writer: E1 · about 0.4 pages. Agreed reading from the interpretation meeting on Nov 25. -->
 
-At an equal number of updates and with the same target, the source of the training sequences mattered: only the student's own text improved it. This fits the exposure-bias argument for on-policy distillation [@agarwal2024gkd]. An off-policy student is trained on prefixes it would not have written itself, whereas an on-policy student is corrected on the prefixes it actually produces at test time. Teacher-written text, the recipe behind the small DeepSeek-R1 models [@deepseek2025r1], gave no measurable gain at our scale, which is in line with Qwen3 adding an on-policy stage after off-policy distillation [@qwen2025qwen3]. The agreement numbers point the same way: the on-policy students did not only answer more questions correctly, they also became more like the teacher, including some of its mistakes. Fidelity and accuracy are different things [@stanton2021does], and here both went up.
+At an equal number of updates and with the same target, the source of the training sequences mattered: only the student's own text improved it. This fits the exposure-bias argument for on-policy distillation [@agarwal2024gkd]. An off-policy student is trained on prefixes it would not have written itself, whereas an on-policy student is corrected on the prefixes it actually produces at test time. Teacher-written text, the recipe behind the small DeepSeek-R1 models [@deepseek2025r1], gave no measurable gain at our scale, which is in line with Qwen3 adding an on-policy stage after off-policy distillation [@qwen2025qwen3]. The agreement numbers point the same way: the on-policy students did not only answer more questions correctly, they also became more like the teacher, including some of its mistakes. Both fidelity and acuracy went up.
 
-We do not claim more than this. The lead of on-policy over teacher text is significant in two seeds out of three. The learning rate was tuned on the on-policy arm and on the test set, and each on-policy update cost about ten times more compute than an off-policy one; both could account for part of the difference (@sec-limitations). The clearest result is about the target, not the text: with identical sequences, the teacher's soft targets beat hard labels by about 16 points, the effect described by @hinton2015distilling. The hard-label student also adopted the short style of the GSM8K solutions, so part of that gap may come from shorter reasoning and not only from the missing information in the non-argmax probabilities.
-
-The gains are small in absolute terms, and part of the reason is the student itself. Qwen3-0.6B is not a raw model: it was produced by distillation from larger Qwen3 models, first off-policy and then on-policy [@qwen2025qwen3]. Asking it to imitate fixed text from the same family therefore leaves little to learn, and the only arm that still found something to correct was the one trained on the student's own mistakes. Our runs are also short, with 2,000 training questions and 500 updates per arm, far from the scale of the recipes that motivated the experiment.
+The lead of on-policy over teacher text is significant in two seeds out of three. The learning rate was tuned on the on-policy arm and on the test set, and each on-policy update cost about ten times more compute than an off-policy one; both could account for part of the difference (@sec-limitations). The clearest result is about the target, not the text: with identical sequences, the teacher's soft targets beat hard labels by about 16 points, the effect described by @hinton2015distilling. The hard-label student also adopted the short style of the GSM8K solutions, so part of that gap may come from shorter reasoning and not only from the missing information in the non-argmax probabilities.
 
 # Limitations {#sec-limitations}
 
 <!-- Writer: E3 · about 0.25 pages -->
 
-Several design constraints bound what our results establish. First, we compared arms at an **equal number of updates** (500 steps) rather than equal compute or equal answer tokens: on-policy training used roughly 10$\times$ more GPU-hours than off-policy KD and saw ~560k answer tokens versus 190k for `human` and 521k for `teacher`. Under a fixed compute budget, off-policy arms could train on far more data or epochs. Second, the learning rate ($5\times 10^{-6}$) was selected on a 100-step pilot sweep of the `onpolicy` arm evaluated on the test set rather than a held-out validation split, which may slightly favour `onpolicy`. Third, our scope is narrow: one dataset (`GSM8K`, @cobbe2021gsm8k), one same-family model pair (`Qwen3-4B` $\to$ `Qwen3-0.6B`), three seeds, 500 updates, forward KL only, greedy unfiltered teacher sequences (92.1% correct), and distillation temperature fixed at $T=1$ rather than tuned as in @hinton2015distilling. Finally, public math benchmarks carry a documented risk of **pre-training data contamination** in the Qwen family [@wu2025contamination]; because every arm starts from the same `Qwen3-0.6B` checkpoint and is graded on the same 1,319 test questions, contamination affects all arms alike and preserves the relative comparison, but it prevents interpreting absolute scores as pure out-of-distribution reasoning.
+Several design constraints bound what our results establish. First, we compared arms at an **equal number of updates** (500 steps) rather than equal compute or equal answer tokens: on-policy training used roughly 10$\times$ more GPU-hours than off-policy KD and saw ~560k answer tokens versus 190k for `human` and 521k for `teacher`. Under a fixed compute budget, off-policy arms could train on far more data or epochs. Second, the learning rate ($5\times 10^{-6}$) was selected on a 100-step pilot sweep of the `onpolicy` arm evaluated on the test set rather than a held-out validation split, which may slightly favour `onpolicy`. Third, our scope is narrow: one dataset (`GSM8K`, @cobbe2021gsm8k), one same-family model pair (`Qwen3-4B` $\to$ `Qwen3-0.6B`), three seeds, 500 updates, forward KL only, greedy unfiltered teacher sequences, and distillation temperature fixed at $T=1$ rather than tuned as in @hinton2015distilling. In addition to this, our runs are short, with 2,000 training questions and 500 updates per arm, far from the scale of the papers that motivated the experiment. 
 
 # Conclusion
 
