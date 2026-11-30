@@ -11,15 +11,26 @@
 \begin{frame}{Small models learn to reason from big ones\hfill\est\ \who{T3}}
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
+      \small
       \begin{itemize}
         \item<1-> Big language models reason well, but are slow and
               expensive to run.
-        \item<2-> \textbf{Distillation}: train a small \emph{student} to
-              imitate a large \emph{teacher} \src{Hinton et al., 2015}.
-        \item<3-> In 2025 it became the standard way to build small
+        \item<2-> Model compression makes them cheaper: quantization,
+              pruning, or \textbf{distillation}, which trains a small
+              \emph{student} to imitate a large \emph{teacher}
+              \src{Zhu et al., 2024; Hinton et al., 2015}.
+        \item<3-> In 2025 distillation became a standard way to build small
               reasoning models, but recipes disagree on \emph{what text}
               the student should learn from.
       \end{itemize}
+      \begin{uncoverenv}<1->
+      \begin{keybox}
+        \footnotesize\ours\ On our test set, \textbf{Qwen3-0.6B} needs about
+        1.3 GB instead of 7.7 GB and answers \textbf{1.79$\times$ faster}
+        than Qwen3-4B, but gets \textbf{62.0\%} right instead of
+        \textbf{90.3\%}. Can distillation win back that accuracy?
+      \end{keybox}
+      \end{uncoverenv}
     \end{column}
     \begin{column}{0.53\textwidth}
       \footnotesize
@@ -52,8 +63,7 @@
       \end{uncoverenv}
     \end{column}
   \end{columns}
-  \vspace{0.05cm}
-  {\tiny\color{kdgray} Numbers as reported by the cited authors; we did not reproduce them.}
+  {\tiny\color{kdgray} Numbers in the boxes on the right as reported by the cited authors; we did not reproduce them.}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -67,17 +77,23 @@
         \node[cell,fill=white] (b) at (2.5,0) {our \textbf{teacher} arm};
         \node[cell,fill=white,text=kdgray] (c) at (0,-1.15) {(not studied)};
         \node[cell,fill=kdteal!12] (d) at (2.5,-1.15) {Qwen3 stage 2\\our \textbf{onpolicy} arm};
+        \node[cell,fill=white] (e) at (0,-2.3) {our \textbf{ref\_hardlabel}\\reference};
+        \node[cell,fill=white] (f) at (2.5,-2.3) {our \textbf{human} arm};
         \node[font=\scriptsize\bfseries,text=kdnavy] at (1.25,1.1) {What the student is trained to match};
         \node[font=\tiny,text=kdgray] at (0,0.75) {only the text};
         \node[font=\tiny,text=kdgray] at (2.5,0.75) {teacher probabilities};
         \node[font=\tiny,text=kdgray,rotate=90,align=center] at (-1.55,0) {teacher's\\text};
         \node[font=\tiny,text=kdgray,rotate=90,align=center] at (-1.55,-1.15) {student's\\own text};
-        \node[font=\scriptsize\bfseries,text=kdnavy,rotate=90] at (-1.95,-0.57) {Training text};
+        \node[font=\tiny,text=kdgray,rotate=90,align=center] at (-1.55,-2.3) {human\\text};
+        \node[font=\scriptsize\bfseries,text=kdnavy,rotate=90] at (-1.95,-1.15) {Training text};
         % our experiment: fix the target, vary the text
         \draw[kdorange,very thick,rounded corners=3pt,visible on=<2->]
-          ($(b.north west)+(0.06,-0.06)$) rectangle ($(d.south east)+(-0.06,0.06)$);
+          ($(b.north west)+(0.06,-0.06)$) rectangle ($(f.south east)+(-0.06,0.06)$);
         \node[text=kdorange,font=\scriptsize\bfseries,align=left,anchor=west,visible on=<2->]
-          at (3.85,-0.57) {Our experiment:\\fix the target,\\vary the text};
+          at (3.85,-1.15) {Our experiment:\\fix the target,\\vary the text};
+        % the classic B3 comparison: same human text, two targets
+        \draw[kdteal,thick,<->,visible on=<3->] (e.south) to[out=-30,in=-150]
+          node[below,font=\tiny,text=kdteal] {classic B3: soft vs hard targets} (f.south);
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.38\textwidth}
@@ -91,6 +107,8 @@
               (the teacher's full next-token distribution) and change
               \textbf{only} where the training text comes from: human,
               teacher or the student itself.
+        \item<3-> On the human text we also swap the target for hard
+              labels: what are the soft targets worth?
       \end{itemize}
     \end{column}
   \end{columns}
@@ -128,13 +146,4 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{0.15cm}
-  \begin{uncoverenv}<6->
-  \begin{keybox}
-    \footnotesize\textbf{Why bother with a small model?} \ours\ Qwen3-0.6B needs about
-    1.3 GB of GPU memory instead of 7.7 GB and answered our 1,319 test questions
-    1.79$\times$ faster than Qwen3-4B, but it got 62.0\% right instead of 90.3\%.
-    Distillation tries to keep the speed and win back the accuracy.
-  \end{keybox}
-  \end{uncoverenv}
 \end{frame}

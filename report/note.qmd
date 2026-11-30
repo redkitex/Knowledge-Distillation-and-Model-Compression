@@ -39,8 +39,7 @@ How to use this file (E1 assembles it, everyone writes their own section).
 
 # Problem and motivation
 
-<!-- Writer: T3 · about 0.4 pages -->
-
+<!-- Writer: T3 · about 0.2 pages (about 150 words) -->
 Large language models (LLMs) reason well but are expensive to run, so a common way to obtain a cheap model is to train a small *student* to imitate a large *teacher*: knowledge distillation [@hinton2015distilling; @xu2024survey]. Methods for distilling small reasoning models differ in the text the student learns from, either answers written by the teacher (*off-policy*) or answers the student writes itself (*on-policy*), and often in the target it matches as well [@deepseek2025r1; @qwen2025qwen3]. Keeping the target fixed, we investigate if the source of the training text (human-written solutions, teacher-written answers, or the student's own answers) change how much a LLM student learns from a teacher.
 
 # Theoretical background
@@ -121,9 +120,9 @@ Several design constraints bound what our results establish. First, we compared 
 
 # Conclusion
 
-<!-- Writer: T3 · about 0.1 pages -->
+<!-- Writer: T3 · about 0.1 pages (about 70 words) -->
 
-With the same target and the same 500 updates, only the student's own text made `Qwen3-0.6B` better at GSM8K. On-policy distillation gained 3.4 to 7.1 points over the untrained model in all three seeds and closed about a fifth of the 28.3-point gap to the teacher, while teacher-written text gave no detectable gain and human text lowered accuracy in two seeds. The teacher's soft targets mattered even more: on identical text they beat hard labels by 15.6 to 17.3 points. Whether the student's own text still wins at equal compute, rather than equal updates, is the natural next experiment.
+At equal updates and with the same target, only the student's own text improved `Qwen3-0.6B` on GSM8K: on-policy distillation gained 3.4 to 7.1 points in all three seeds, while teacher and human text did not help. Soft targets mattered more, beating hard labels on identical text by 15.6 to 17.3 points. Whether on-policy text still wins at equal compute is the natural next experiment.
 
 # References {.unnumbered}
 

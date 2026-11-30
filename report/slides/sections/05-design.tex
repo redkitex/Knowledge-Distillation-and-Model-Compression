@@ -61,20 +61,22 @@
   \begin{columns}[T]
     \begin{column}{0.6\textwidth}
       \footnotesize
-      \renewcommand{\arraystretch}{1.2}
+      \renewcommand{\arraystretch}{1.08}
       \begin{tabular}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{5.6cm}@{}}
         \toprule
         Teacher & Qwen3-4B, frozen, fp16 on GPU 1 (about 8 GB) \\
         Student & Qwen3-0.6B, all weights trained, fp32 weights with fp16
                   compute on GPU 0 (about 11 GB) \\
-        Training data & a fixed pool of 2,000 GSM8K training questions \\
-        Test data & all 1,319 GSM8K test questions \\
+        Data & training: a fixed pool of 2,000 GSM8K questions;
+               test: all 1,319 GSM8K test questions \\
         Prompt & ``Solve the problem step by step. Put the final number
                  at the end.'' (thinking mode off) \\
         Updates & 500 steps of 4 questions; AdamW, learning rate
                   $5\cdot10^{-6}$, gradient clip 1.0 \\
         Seeds & 1, 2, 3: change the question order and the sampling \\
         Hardware & Kaggle, 2 $\times$ T4 (16 GB each), one free account per member \\
+        Runs & 12 runs on three accounts (seed 1: T1, 2: T2, 3: T3) via
+               \texttt{kaggle\_run.ipynb}; each logs commit, config hash, GPU-hours \\
         \bottomrule
       \end{tabular}
     \end{column}
@@ -145,18 +147,28 @@ generation:
     \begin{column}{0.45\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[kdaxis,width=6.0cm,height=5.0cm,
-            ybar,bar width=26pt,ymin=0,ymax=100,
+        \begin{axis}[kdaxis,width=6.2cm,height=5.2cm,
+            ybar,bar width=15pt,ymin=0,ymax=112,ytick={0,20,40,60,80,100},
             symbolic x coords={teacher,student},xtick=data,
             xticklabels={Qwen3-4B,Qwen3-0.6B},
-            ylabel={accuracy (\%), 300 test questions},
-            enlarge x limits=0.55,ymajorgrids]
-          \addplot[fill=kdblue,draw=kdblue,
+            ylabel={accuracy (\%)},
+            enlarge x limits=0.5,ymajorgrids,
+            legend style={at={(0.5,1.02)},anchor=south,legend columns=1,font=\tiny},
+            legend cell align=left]
+          \addplot[fill=kdgray!45,draw=kdgray,
               error bars/.cd,y dir=both,y explicit,error bar style={kdnavy,thick}]
             coordinates {(teacher,83.0) +=(0,3.8) -=(0,4.7)
                          (student,56.7) +=(0,5.5) -=(0,5.7)};
-          \node[font=\scriptsize\bfseries,text=kdnavy] at (axis cs:teacher,93) {83.0};
-          \node[font=\scriptsize\bfseries,text=kdnavy] at (axis cs:student,67) {56.7};
+          \addplot[fill=kdblue,draw=kdblue,
+              error bars/.cd,y dir=both,y explicit,error bar style={kdnavy,thick}]
+            coordinates {(teacher,90.3) +=(0,1.5) -=(0,1.7)
+                         (student,62.0) +=(0,2.6) -=(0,2.6)};
+          \node[font=\tiny,text=kdgray,anchor=south] at ([xshift=-8pt]axis cs:teacher,88) {83.0};
+          \node[font=\tiny\bfseries,text=kdnavy,anchor=south] at ([xshift=8pt]axis cs:teacher,92) {90.3};
+          \node[font=\tiny,text=kdgray,anchor=south] at ([xshift=-8pt]axis cs:student,63) {56.7};
+          \node[font=\tiny\bfseries,text=kdnavy,anchor=south] at ([xshift=8pt]axis cs:student,65) {62.0};
+          \legend{go/no-go check: 300 questions{,} 384 tokens,
+                  full test set: 1{,}319 questions{,} 512 tokens}
         \end{axis}
       \end{tikzpicture}
     \end{column}
@@ -164,14 +176,14 @@ generation:
       \small
       \begin{itemize}
         \item Before training anything: are the two models far enough apart?
-        \item Zero-shot, greedy, the same 300 random test questions,
-              95\% Wilson intervals.
+        \item \textbf{Go/no-go check} (grey bars): zero-shot, greedy, the same
+              300 random test questions, 384 tokens, 95\% Wilson intervals.
         \item Paired gap: \textbf{+26.3 points}, bootstrap 95\% CI
               [21.0, 31.7]. Rule agreed in advance: proceed if the gap is at
               least 10 points and the CI excludes 0.
       \end{itemize}
       \begin{keybox}
-        \footnotesize\textbf{Confirmed on all 1,319 questions} (512 tokens):
+        \footnotesize\textbf{Confirmed on all 1,319 questions} (blue bars, 512 tokens):
         teacher \textbf{90.3\%} [88.6, 91.8], untrained student \textbf{62.0\%}
         [59.4, 64.6]. Paired gap \textbf{+28.3 points} [+25.5, +30.9]: this is
         the gap the arms try to close.
