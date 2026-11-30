@@ -30,7 +30,7 @@
     \node[owner,above=0.04cm of s2,visible on=<2->] {AP};
     \node[owner,above=0.04cm of s3,visible on=<3->] {EK + AM};
     \node[owner,above=0.04cm of s4,visible on=<4->] {IK};
-    \node[owner,above=0.04cm of s5,visible on=<5->] {AOZ};
+    \node[owner,above=0.04cm of s5,visible on=<5->] {AdZ};
     \node[owner,above=0.04cm of s6,visible on=<6->] {DK};
     % files
     \node[filelabel,below=0.06cm of s1] {src/kd/data.py};
@@ -192,48 +192,49 @@ generation:
 \end{frame}
 
 % ------------------------------------------------------------- AP
-% From AP's version of the team presentation; the earlier "Four arms, one
-% difference" frame (with the two reference rows) is in 10-backup.tex.
-\begin{frame}{Our 4 arms of the experiment\hfill\who{AP}}
+\begin{frame}{Four arms of our experiment\hfill\who{AP}}
+  \small
+  \renewcommand{\arraystretch}{1.04}
+  \setlength{\tabcolsep}{4pt}
   \centering
-  \begin{tikzpicture}[x=1cm,y=1cm,
-      cell/.style={draw=kdgray!60,anchor=north west,inner sep=3pt,align=flush left,
-                   font=\footnotesize,minimum height=0.8cm},
-      hcell/.style={cell,minimum height=0.75cm,fill=kdpale}]
-    % header
-    \node[hcell,text width=2.09cm] at (0,0)   {\textbf{Arm}};
-    \node[hcell,text width=2.59cm] at (2.3,0) {\textbf{Student's training text}};
-    \node[hcell,text width=3.69cm] at (5.1,0) {\textbf{Target (loss)}};
-    % rows
-    \node[cell,text width=2.09cm] at (0,-0.75)   {\arm{human}};
-    \node[cell,text width=2.59cm] at (2.3,-0.75) {Cleaned GSM8K solutions};
-    \node[cell,text width=3.69cm] at (5.1,-0.75) {Teacher's next-token distribution (forward KL)};
-    \node[cell,text width=2.09cm] at (0,-1.55)   {\arm{teacher}};
-    \node[cell,text width=2.59cm] at (2.3,-1.55) {Teacher's cached answers};
-    \node[cell,text width=3.69cm] at (5.1,-1.55) {Teacher's next-token distribution (forward KL)};
-    \node[cell,text width=2.09cm] at (0,-2.35)   {\arm{onpolicy}};
-    \node[cell,text width=2.59cm] at (2.3,-2.35) {Student's own answers};
-    \node[cell,text width=3.69cm] at (5.1,-2.35) {Teacher's next-token distribution (forward KL)};
-    \node[cell,text width=2.09cm] at (0,-3.15)   {\arm{ref\_hardlabel}};
-    \node[cell,text width=2.59cm] at (2.3,-3.15) {Cleaned GSM8K solutions};
-    \node[cell,text width=3.69cm] at (5.1,-3.15) {Only the human's next token (cross-entropy)};
-    % left bracket: human vs ref_hardlabel
-    \draw[kdgray,thick] (-0.1,-1.15) -- (-0.3,-1.15) -- (-0.3,-3.55) -- (-0.1,-3.55);
-    \draw[kdgray,thick] (-0.3,-2.35) -- (-0.45,-2.35);
-    \node[anchor=east,text width=1.6cm,align=flush right,font=\scriptsize] at (-0.5,-2.35)
-      {Shows the effect of soft targets vs hard labels};
-    % right bracket: human, teacher, onpolicy
-    \draw[kdgray,thick] (9.1,-0.85) -- (9.3,-0.85) -- (9.3,-3.05) -- (9.1,-3.05);
-    \draw[kdgray,thick] (9.3,-1.95) -- (9.45,-1.95);
-    \node[anchor=west,text width=1.6cm,align=flush left,font=\scriptsize] at (9.5,-1.95)
-      {Shows the effect of the student's training text};
-  \end{tikzpicture}
+  \tikzmark{tabL}%
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{5cm}@{}}
+    \toprule
+    \textbf{Arm} & \textbf{Student's training text} & \textbf{Target (loss)} \\
+    \midrule
+    \uncover<1->{\arm{human}}\tikzmark{r1} & \uncover<1->{Cleaned GSM8K solutions} & \uncover<1->{Teacher's next-token distribution (forward KL)} \\
+    \uncover<2->{\arm{teacher}} & \uncover<2->{Teacher's cached answers} & \uncover<2->{Teacher's next-token distribution (forward KL)} \\
+    \uncover<3->{\arm{onpolicy}} & \uncover<3->{Student's own answers} & \uncover<3->{Teacher's next-token distribution (forward KL)} \\
+    \uncover<4->{\arm{ref\_hardlabel}}\tikzmark{r4} & \uncover<4->{Cleaned GSM8K solutions} & \uncover<4->{Only the human's next token (cross-entropy)}\tikzmark{e4} \\
+    \bottomrule
+  \end{tabular}%
+  \tikzmark{tabR}%
+  \uncover<5->{%
+  \begin{tikzpicture}[overlay, remember picture, thick, gray,
+                      lbl/.style={font=\scriptsize, text=black, align=center, inner sep=1pt}]
+    % --- anchor points built from the marks ---
+    \coordinate (mid1) at ($(pic cs:r1)+(0,0.5ex)$);   % middle of row 1
+    \coordinate (top4) at ($(pic cs:r4)+(0,2.3ex)$);   % top of row 4 = bottom of row 3
+    \coordinate (mid4) at ($(pic cs:e4)+(0,3ex)$);   % middle of row 4
+    \coordinate (L)    at ($(pic cs:tabL)+(-3pt,0)$);  % just left of the table
+    \coordinate (R)    at ($(pic cs:tabR)+(3pt,0)$);   % just right of the table
+    % --- right: } over rows 1-3 ---
+    \draw[decorate, decoration={brace, amplitude=5pt}]
+      (mid1 -| R) -- ($(top4 -| R)+(0,2pt)$)
+      node[midway, right=4pt, lbl] {Effect of\\student's\\training\\text};
+    % --- left: [ joining rows 1 and 4 ---
+    \draw (mid1 -| L) -- ++(-4pt,0) |- (mid4 -| L);
+    \draw ($(mid1 -| L)!0.5!(mid4 -| L)+(-4pt,0)$) -- ++(-5pt,0)
+      node[left, lbl] {Soft\\targets\\vs hard\\labels};
+  \end{tikzpicture}}
 
-  \vspace{0.35cm}
+  \vspace{0.1cm}
+  \begin{uncoverenv}<6->
   \begin{keybox}
     \footnotesize Everything else is kept consistent between arms $\Rightarrow$ we
     isolate the effect of the different texts used for the student's training.
   \end{keybox}
+  \end{uncoverenv}
 \end{frame}
 
 % ------------------------------------------------------------------

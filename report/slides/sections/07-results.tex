@@ -1,15 +1,15 @@
 % =====================================================================
-% 07-results.tex -- Results.  AOZ 6 min (accuracy, seeds, differences),
+% 07-results.tex -- Results.  AdZ 6 min (accuracy, seeds, differences),
 % DK 4 min (cost, length, size and speed)
 %
-% Numbers: python -m kd.stats --tables results/tables (src/kd/stats.py, AOZ)
+% Numbers: python -m kd.stats --tables results/tables (src/kd/stats.py, AdZ)
 % and scripts/40_make_figures.py (DK) on results/runs/: all three seeds,
-% ref_student0 and ref_teacher. All AOZ and DK frames updated.
+% ref_student0 and ref_teacher. All AdZ and DK frames updated.
 % =====================================================================
 \section{Results}
 
-% ------------------------------------------------------------- AOZ
-\begin{frame}{On-policy text is the best source on average\hfill\ours\ \who{AOZ}}
+% ------------------------------------------------------------- AdZ
+\begin{frame}{On-policy text is the best source on average\hfill\ours\ \who{AdZ}}
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \centering
@@ -64,7 +64,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Every arm and seed, with intervals\hfill\ours\ \who{AOZ}}
+\begin{frame}{Every arm and seed, with intervals\hfill\ours\ \who{AdZ}}
   \centering\footnotesize
   \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{@{}l c c c c@{}}
@@ -89,7 +89,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Which differences are real? Paired comparisons\hfill\ours\ \who{AOZ}}
+\begin{frame}{Which differences are real? Paired comparisons\hfill\ours\ \who{AdZ}}
   \centering
   \begin{tikzpicture}
     \begin{axis}[kdaxis,width=12.2cm,height=6.1cm,
@@ -147,7 +147,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{One seed alone could tell a different story\hfill\ours\ \who{AOZ}}
+\begin{frame}{One seed alone could tell a different story\hfill\ours\ \who{AdZ}}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
       \centering
@@ -193,7 +193,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Soft targets beat hard labels by 16 points\hfill\ours\ \who{AOZ}}
+\begin{frame}{Soft targets beat hard labels by 16 points\hfill\ours\ \who{AdZ}}
   \begin{columns}[T]
     \begin{column}{0.45\textwidth}
       \centering
@@ -238,7 +238,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Still far from the teacher\hfill\ours\ \who{AOZ}}
+\begin{frame}{Still far from the teacher\hfill\ours\ \who{AdZ}}
   \centering
   \begin{tikzpicture}[x=0.19cm,y=1cm]
     % mean accuracy over three seeds, from 38 to 94 %

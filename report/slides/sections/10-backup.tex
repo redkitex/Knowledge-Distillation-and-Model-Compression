@@ -110,7 +110,7 @@ MAX_STEPS = None               # None = the full 500 steps
     & \textbf{1} & \textbf{2} & \textbf{3} \\
     \midrule
     \textbf{Training team} (builds, runs) & EK training loop & T2 data, teacher answers & AM runs, configs, slides \\
-    \textbf{Evaluation team} (measures, explains) & AOZ statistics, note & IK evaluation, literature & DK figures, repository \\
+    \textbf{Evaluation team} (measures, explains) & AdZ statistics, note & IK evaluation, literature & DK figures, repository \\
     \bottomrule
   \end{tabular}
   \vspace{0.1cm}
@@ -251,34 +251,6 @@ MAX_STEPS = None               # None = the full 500 steps
       {\tiny\color{kdgray} Illustration: a two-mode teacher and the best single-mode student under each divergence.}
     \end{column}
   \end{columns}
-\end{frame}
-
-% ---- moved from sections/05-design.tex
-% ------------------------------------------------------------- T2
-\begin{frame}{Four arms, one difference\hfill\who{T2}}
-  \small
-  \renewcommand{\arraystretch}{1.04}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.8cm}l@{}}
-    \toprule
-    \textbf{Arm} & \textbf{Training text} & \textbf{Target} & \textbf{Teacher model} \\
-    \midrule
-    \uncover<1->{\arm{human}} & \uncover<1->{cleaned GSM8K solutions} & \uncover<1->{forward KL to the teacher} & \uncover<1->{needed} \\
-    \uncover<2->{\arm{teacher}} & \uncover<2->{teacher answers, generated once (greedy)} & \uncover<2->{forward KL to the teacher} & \uncover<2->{needed} \\
-    \uncover<3->{\arm{onpolicy}} & \uncover<3->{the student's own answers, new at every step} & \uncover<3->{forward KL to the teacher} & \uncover<3->{needed} \\
-    \uncover<4->{\arm{ref\_hardlabel}} & \uncover<4->{cleaned GSM8K solutions} & \uncover<4->{cross-entropy on the correct token} & \uncover<4->{not used} \\
-    \midrule
-    \uncover<5->{\arm{ref\_student0}} & \multicolumn{3}{l}{\uncover<5->{reference: the untrained student, evaluated once (62.0\%)}} \\
-    \uncover<5->{\arm{ref\_teacher}} & \multicolumn{3}{l}{\uncover<5->{reference: the teacher itself, evaluated once (90.3\%)}} \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.1cm}
-  \begin{uncoverenv}<6->
-  \begin{keybox}
-    \footnotesize Identical in every arm: the 2,000 questions, their order, 500 steps, optimizer,
-    learning rate, maximum length. The \textbf{only} difference is the training text
-    (and the target, for the hard-label reference).
-  \end{keybox}
-  \end{uncoverenv}
 \end{frame}
 
 % ---- moved from sections/04-literature.tex
