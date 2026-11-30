@@ -3,12 +3,8 @@
 % Sources: Hinton et al. 2015 and Furlanello et al. 2018 (seed papers),
 %          Kim & Rush 2016; notes/emre-notes-on-sources.txt (Mansourian
 %          survey summary). Theory note: notes/theory/t2-soft-targets-temperature.md
-% Slides 1-4 and their figures (figures/) come from T2's version of the
-% team presentation (B3 Presentation.pdf). The two frames they replaced
-% ("Soft targets carry more than the right answer", "The distillation
-% loss") are kept in 10-backup.tex.
 % =====================================================================
-\renewcommand{\sectioninfo}{Presenter: T2 \quad $\cdot$ \quad 7 minutes}
+
 \section{Distillation basics}
 
 % ------------------------------------------------------------------
@@ -20,13 +16,15 @@
 
       \vspace{0.12cm}
       \textbf{Soft targets:} class probabilities. Relative probabilities of
-      incorrect answers (`dark knowledge') tell us a lot about how the model
+      incorrect answers (`dark knowledge' \src{Furlanello et al. 2018}) tell us a lot about how the model
       generalises.
 
+      \uncover<2->{%
       \vspace{0.12cm}
       If the model is very confident, other probabilities will be close to 0,
       thus having very little influence. Temperature $T$ is used to soften
       (flatten) the distribution over classes.
+      }
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
@@ -36,6 +34,7 @@
       {\tiny\color{kdgray} Illustrative example of a prediction for the MNIST digit on the left}
     \end{column}
   \end{columns}
+  \uncover<2->{%
   \vspace{0.1cm}
   \begin{columns}[c]
     \begin{column}{0.28\textwidth}
@@ -51,13 +50,16 @@
       {\tiny\color{kdgray} The effect of different $T$ values on the probability distribution}
     \end{column}
   \end{columns}
+  }
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{How do we measure loss?\hfill\who{T2}}
+\begin{frame}{The jump to LLMs and how we measure loss\hfill\who{AP}}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \footnotesize
+      For an LLM, every next token is a classification from the vocabulary $\mathcal{V}$. The soft target is the teacher's next-token distribution at each position $t$ given the context $c_t$ before it.
+
       We use the Kullback--Leibler (KL) divergence to compare the
       distributions of the teacher and the student at each token (at one
       position in the context).
@@ -77,6 +79,18 @@
 
       \footnotesize The first distribution weights the terms
       (KL is not symmetric).
+
+      \uncover<2->{%
+      \begin{block}{KL = cross-entropy - entropy}
+        \[
+          \mathrm{KL}(p \,\|\, q) = \underbrace{\sum_{v \in \mathcal{V}} p_v \log p_v}_{\text{- entropy}} \underbrace{ - \sum_{v \in \mathcal{V}} p_v \log q_v}_{\text{cross entropy}}
+        \]
+
+        \[
+          \mathrm{KL}(p \,\|\, q) = H(p,q) - H(p)
+        \]
+      \end{block}
+      }
     \end{column}
   \end{columns}
 \end{frame}
@@ -111,68 +125,48 @@
         \mathrm{KL}\big(p_S(c_t) \,\|\, p_T(c_t)\big)
         = \sum_{v \in \mathcal{V}} p_{S,v}(c_t) \log \frac{p_{S,v}(c_t)}{p_{T,v}(c_t)}
       \]
+
+      \uncover<2->{%
+      \begin{keybox}
+        \footnotesize We use \textbf{forward KL} for all four main arms, the
+        classic distillation target.
+      \end{keybox}
+      }
     \end{column}
   \end{columns}
 \end{frame}
 
 % ------------------------------------------------------------------
+
 \begin{frame}{How do we enforce learning?\hfill\who{T2}}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.54\textwidth}
       \small
-      The cost function is then the average KL divergence over all $M$
-      positions in the response:
+      Our loss is forward KL averaged over all response tokens $M$ (excluding prompt and padding) in a
+      batch i.e. word-level KD \src{Kim and Rush, 2016}
       \[
-        \mathcal{C} = \frac{1}{|M|} \sum_{t \in M} \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
+        \mathcal{L} = \frac{T^2}{|M|} \sum_{t \in M} \mathrm{KL}\big(p_T(c_t) \,\|\, p_S(c_t)\big)
       \]
-      We also multiply this by a factor of $T^2$ to keep the gradient size
-      comparable across temperatures ($T = 1$).
+      \footnotesize Soft-target gradients scale as $1/T^2$, so we multiply by a factor of $T^2$ to keep the gradient size comparable across temperatures. \src{Hinton et al., 2015}
 
-      \vspace{0.15cm}
-      If we use hard labels instead of the teacher's probability
-      distribution, it becomes the same as cross-entropy.
+      \uncover<2->{%
+      \begin{keybox}
+        \footnotesize We set $T=1$, so $T^2 = 1$. We expect an LLM's next-token distribution to be far from one-hot at many positions already at $T=1$, but we did not test this.
+      \end{keybox}
+      }
+
     \end{column}
-    \begin{column}{0.41\textwidth}
-      \begin{block}{In our experiment}
-        \footnotesize
-        \arm{human} and \arm{ref\_hardlabel} train on the \emph{same}
-        cleaned GSM8K solutions:
-        \begin{itemize}
-          \item \arm{human}: forward KL to the teacher's distribution
-          \item \arm{ref\_hardlabel}: cross-entropy on the correct token
-        \end{itemize}
-        The gap between them is what the soft targets add (results, part 7).
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Note}
+        \scriptsize
+        Recall
+        \[
+          \mathrm{KL}(p_T \,\|\, p_S)
+          = -\sum_{v \in \mathcal{V}} p_{T,v}\log p_{S,v}- H(p_T)
+        \]
+        If hard labels are used instead of the $p_T$, then $H(p_T) = 0$ and KL is
+        ordinary cross-entropy (standard fine-tuning).
       \end{block}
     \end{column}
   \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Two ideas we build on\hfill\est\ \who{T2}}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Born-Again Networks \src{Furlanello et al., 2018}}
-        \footnotesize
-        A student with the \emph{same} architecture as its teacher, trained
-        on the teacher's soft outputs, can end up \emph{better} than the
-        teacher. Distillation is more than compression: the gain comes from
-        the soft targets, not from the teacher being bigger.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Sequence-level KD \src{Kim and Rush, 2016}}
-        \footnotesize
-        Instead of matching the teacher token by token on fixed text, train
-        the student on whole sequences the \emph{teacher} wrote. In practice:
-        generate teacher answers once, fine-tune on them. This is our
-        \arm{teacher} arm, and the DeepSeek-R1 recipe.
-      \end{block}
-    \end{column}
-  \end{columns}
-  \vspace{0.2cm}
-  \begin{todobox}{T2's own examples (theory note is still empty)}
-    Fill \repofile{notes/theory/t2-soft-targets-temperature.md} and add here, if
-    useful: a real teacher distribution for one GSM8K token from our
-    teacher, and a one-sentence take-away for the audience.
-  \end{todobox}
 \end{frame}
