@@ -242,10 +242,6 @@ generation:
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \footnotesize\textbf{GSM8K human-written solutions}\\
-      \scriptsize Remove calculator annotations, isolate the final answer and
-      convert it to a plain number. Allows easy extraction of the final answer.
-
-      \vspace{0.08cm}
       \scriptsize\textbf{Raw GSM8K solution}
 \begin{lstlisting}[style=kdplain]
 Natalia sold 48/2 = <<48/2=24>>24 clips in May.
@@ -260,11 +256,11 @@ Natalia sold 48+24 = 72 clips
 altogether in April and May.
 The final answer is 72.
 \end{lstlisting}
-      \tiny Calculator notes removed; the last number is always the answer,
-      so the grading rule marks every cleaned solution correct.
+      \tiny Remove calculator annotations, isolate the final answer and
+      convert it to a plain number. Allows easy extraction of the final answer.
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Teacher's cached answers \ours}
+      \begin{block}{Teacher's cached answers}
         \footnotesize
         \begin{itemize}
           \item Generated once for all 2,000 pool questions, greedy,
@@ -276,8 +272,7 @@ The final answer is 72.
       \end{block}
       \begin{block}{Student's own on-policy answers}
         \footnotesize
-        The student samples 4 new answers at every step
-        (temperature 0.7, top-p 0.8, top-k 20), so this text changes as
+        The student samples 4 new answers at every step, so this text changes as
         the student learns.
       \end{block}
     \end{column}
