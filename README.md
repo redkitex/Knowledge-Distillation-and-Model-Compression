@@ -1,6 +1,6 @@
-# Project B3: Knowledge Distillation and Model Compression
+# Whose Text Should a Small Model Practise on?
 
-**Whose text should a small model practise on? Distilling `Qwen3-4B` into `Qwen3-0.6B` on GSM8K.**
+**Distilling `Qwen3-4B` into `Qwen3-0.6B` on GSM8K.**
 
 *AAI2 Practical Project B3 — Technical University of Applied Sciences Ingolstadt (THI)*
 
